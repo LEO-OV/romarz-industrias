@@ -1,0 +1,307 @@
+---
+import FunctionalIcon from '../ui/FunctionalIcon.astro';
+import { Image } from 'astro:assets';
+import { company } from '../../data/company';
+import { featuredProjects, formatProjectArea } from '../../data/projects';
+import NavigationMenu from '../layout/NavigationMenu.astro';
+import Wordmark from '../layout/Wordmark.astro';
+import ButtonSecondary from '../ui/ButtonSecondary.astro';
+
+const slides = featuredProjects.flatMap((project) =>
+  project.cover ? [{
+    image: project.cover,
+    project,
+    href: `/proyectos/${project.slug}/`,
+    label: `Ver proyecto: ${project.title}`,
+  }] : [],
+);
+const firstSlide = slides[0];
+const [headlineLead, headlineClose] = company.heroHeadline;
+---
+
+<section class="hero full-width" data-home-hero aria-labelledby="titulo-inicio">
+  <romarz-hero>
+    <div class="hero-frames" aria-hidden="true">
+      {slides.map(({ image }, index) => {
+        const imageProps = {
+          src: image,
+          alt: '',
+          class: 'hero-image',
+          widths: [640, 960, 1280, image.width],
+          sizes: '100vw',
+          format: 'webp' as const,
+        };
+
+        return (
+          <div class="hero-frame" data-hero-frame data-current={index === 0 ? '' : undefined}>
+            {index === 0 ? (
+              <Image {...imageProps} priority loading="eager" fetchpriority="high" />
+            ) : (
+              <template><Image {...imageProps} loading="eager" fetchpriority="low" /></template>
+            )}
+          </div>
+        );
+      })}
+    </div>
+    <div class="hero-glass glass-media" aria-hidden="true"></div>
+
+    <div class="hero-content page-shell">
+      <div class="hero-brand" data-hero-brand>
+        <Wordmark />
+        <NavigationMenu id="hero-menu" label="Navegación desde la portada" iconOnly />
+      </div>
+
+      <h1 id="titulo-inicio" class="display-title hero-title">
+        <span>{headlineLead}</span>{' '}<span>{headlineClose}</span>
+      </h1>
+
+      {firstSlide && (
+        <div class="hero-projects" data-hero-projects>
+          <div class="hero-project-identities">
+            {slides.map(({ project, href, label }, index) => {
+              const facts = [
+                project.location,
+                project.areaM2 === undefined ? undefined : formatProjectArea(project.areaM2),
+              ].filter(Boolean).join(' · ');
+
+              return (
+                <div
+                  class="hero-project-identity"
+                  data-hero-project
+                  data-project-href={href}
+                  data-project-label={label}
+                  aria-hidden={index > 0 ? 'true' : undefined}
+                >
+                  <p class="hero-project-title">{project.title}</p>
+                  {facts && <p class="metadata hero-project-facts">{facts}</p>}
+                </div>
+              );
+            })}
+          </div>
+
+          <div class="hero-project-actions">
+            <ButtonSecondary href={firstSlide.href} label={firstSlide.label} variant="editorial">
+              Ver proyecto
+            </ButtonSecondary>
+            <button type="button" class="hero-playback press-feedback" data-hero-playback hidden>
+              <span class="sr-only">Pausar proyectos destacados</span>
+              <FunctionalIcon name="pause" class="hero-pause-icon" />
+              <FunctionalIcon name="play" class="hero-play-icon" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  </romarz-hero>
+</section>
+
+<script>
+  import { HeroPlayback } from '../../scripts/hero-playback';
+
+  if (!customElements.get('romarz-hero')) customElements.define('romarz-hero', HeroPlayback);
+</script>
+
+<style>
+  .hero {
+    --focus-color: var(--color-focus-dark-surface);
+    position: relative;
+    isolation: isolate;
+    min-block-size: var(--scene-height);
+    background: var(--color-canvas);
+    color: var(--color-white);
+  }
+
+  romarz-hero {
+    display: grid;
+    min-block-size: inherit;
+  }
+
+  .hero-frames,
+  .hero-frame {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-frames { overflow: clip; }
+
+  .hero-frame {
+    visibility: hidden;
+  }
+
+  .hero-frame[data-current] {
+    visibility: visible;
+  }
+
+  .hero-frame[data-entering] {
+    z-index: 1;
+    visibility: visible;
+  }
+
+  .hero-image {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .hero-glass {
+    --glass-media-sheen: radial-gradient(ellipse 70% 32% at 22% 12%, rgb(255 255 255 / 0.13), transparent 100%);
+    --glass-media-shade: linear-gradient(180deg, rgb(0 0 0 / 0.34), transparent 29%, transparent 55%, rgb(0 0 0 / 0.87));
+    z-index: 2;
+  }
+
+  .hero-content {
+    z-index: 3;
+    display: grid;
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    padding-block: max(clamp(1.5rem, 5svh, 3rem), env(safe-area-inset-top)) max(clamp(1.5rem, 5svh, 3rem), env(safe-area-inset-bottom));
+  }
+
+  .hero-brand {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero-brand[data-sticky-visible] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes hero-photo-in {
+      from { opacity: 0.55; scale: 1.045; }
+    }
+
+    @keyframes hero-copy-in {
+      from { opacity: 0; translate: 0 1.25rem; }
+    }
+
+    .hero-frame:first-child .hero-image {
+      animation: hero-photo-in 2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    }
+
+    .hero-title span,
+    .hero-projects {
+      animation: hero-copy-in 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) 140ms backwards;
+    }
+
+    .hero-title span + span { animation-delay: 360ms; }
+    .hero-projects { animation-delay: 580ms; }
+    .hero-projects:focus-within { animation-delay: -1.3s; }
+
+    .hero-brand {
+      transition: opacity var(--duration-brand) var(--ease-control), visibility var(--duration-brand);
+    }
+  }
+
+  .hero-title {
+    align-self: center;
+    justify-self: end;
+    max-inline-size: 100%;
+    padding-block: 2rem 2.5rem;
+    color: var(--color-on-photo);
+    text-align: end;
+  }
+
+  .hero-title span {
+    display: block;
+  }
+
+  .hero-projects {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-2) var(--space-8);
+  }
+
+  .hero-project-identities {
+    display: grid;
+    align-items: end;
+  }
+
+  .hero-project-identity[aria-hidden='true'] {
+    visibility: hidden;
+  }
+
+  .hero-project-identity {
+    display: grid;
+    grid-area: 1 / 1;
+    gap: var(--space-1);
+  }
+
+  .hero-project-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .hero-playback {
+    --icon-size: 0.875rem;
+    color: var(--color-muted-on-dark);
+    border-radius: var(--radius-small);
+    inline-size: var(--control-min);
+    block-size: var(--control-min);
+    flex: none;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-playback {
+      transition: color var(--duration-control) var(--ease-settle),
+        background-color var(--duration-control) var(--ease-settle);
+    }
+
+  }
+
+  .hero-playback:is(:hover, :focus-visible) {
+    background-color: var(--line-on-dark);
+    color: var(--color-on-dark);
+  }
+
+  .hero-playback:not([hidden]) {
+    display: grid;
+  }
+
+  .hero-playback:not([data-paused]) :global(.hero-play-icon),
+  .hero-playback[data-paused] :global(.hero-pause-icon) {
+    display: none;
+  }
+
+  .hero-project-facts {
+    color: var(--color-muted-on-dark);
+    font-weight: var(--weight-regular);
+  }
+
+  .hero-project-title {
+    color: var(--color-neutral-100);
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: var(--weight-regular);
+    line-height: 1.25;
+    text-wrap: balance;
+    max-inline-size: 32ch;
+  }
+
+  @media (max-width: 37.5rem) {
+    .hero-image { object-position: 44% 50%; }
+
+    .hero-title {
+      justify-self: start;
+      text-align: start;
+      --hero-title-size: var(--type-hero-compact);
+    }
+
+    .hero-projects {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(min-content, 1fr) auto;
+    }
+
+    .hero-project-actions {
+      justify-content: space-between;
+    }
+  }
+</style>

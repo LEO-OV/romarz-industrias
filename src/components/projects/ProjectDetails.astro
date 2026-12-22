@@ -1,0 +1,30 @@
+---
+import { categoryLabels, formatProjectArea } from '../../data/projects';
+import type { Project } from '../../types/projects';
+
+interface Props {
+  project: Project;
+  layout?: 'compact' | 'full';
+}
+
+const { project, layout = 'compact' } = Astro.props;
+const details = [
+  { label: 'Categoría', value: categoryLabels[project.category] },
+  { label: 'Ubicación', value: project.location },
+  { label: 'Año', value: project.year },
+  { label: 'Superficie', value: project.areaM2 === undefined ? undefined : formatProjectArea(project.areaM2) },
+].filter(({ value }) => value !== undefined);
+---
+
+<dl class:list={[
+  layout === 'full'
+    ? 'grid grid-cols-2 gap-x-5 gap-y-6 border-y border-line py-6 md:grid-cols-4'
+    : 'flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-muted',
+]}>
+  {details.map(({ label, value }) => (
+    <div>
+      <dt class:list={[layout === 'full' ? 'technical-label mb-2 text-muted' : 'sr-only']}>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  ))}
+</dl>

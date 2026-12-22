@@ -1,0 +1,140 @@
+---
+import { timeline } from '../../data/timeline';
+import { projects } from '../../data/projects';
+import SectionHeading from '../ui/SectionHeading.astro';
+import FunctionalIcon from '../ui/FunctionalIcon.astro';
+import ImagePlaceholder from '../ui/ImagePlaceholder.astro';
+import ResponsivePhoto from '../ui/ResponsivePhoto.astro';
+---
+
+<section id="trayectoria" aria-labelledby="titulo-trayectoria" class="timeline section-space" data-timeline>
+  <div class="page-shell timeline-layout">
+    <SectionHeading id="titulo-trayectoria" title="Trayectoria" reveal />
+    <div class="year-navigation" data-year-navigation data-reveal hidden>
+      <div class="year-tabs" role="tablist" aria-label="Año de trayectoria">
+        {timeline.map(({ year }) => (
+          <button type="button" role="tab" id={`anio-tab-${year}`} aria-controls={`anio-${year}`} aria-selected="false">
+            {year}<span aria-hidden="true" data-year-indicator></span>
+          </button>
+        ))}
+      </div>
+      <div class="year-controls">
+        <button type="button" data-year-step="-1" aria-label="Año anterior"><FunctionalIcon name="arrow-left" /></button>
+        <button type="button" data-year-step="1" aria-label="Año siguiente"><FunctionalIcon name="arrow-right" /></button>
+      </div>
+    </div>
+    <div class="timeline-lists" data-reveal>
+      {timeline.map(({ year, projects: names }) => {
+        const photo = projects.find((project) => project.year === year && project.cover && names.includes(project.title));
+        return (
+          <section id={`anio-${year}`} class="year-panel" data-timeline-year={year}>
+            <div class="year-record">
+              <h3>{year}</h3>
+              <ul role="list">{names.map((name) => <li>{name}</li>)}</ul>
+            </div>
+            <figure class="year-photo" data-year-photo>
+              {photo?.cover ? (
+                <ResponsivePhoto src={photo.cover} alt={photo.title} sizes="(min-width: 64rem) 48vw, (min-width: 48rem) 44vw, 92vw" maxWidth={1200} />
+              ) : (
+                <ImagePlaceholder label="Fotografía pendiente" aspect="16 / 10" />
+              )}
+            </figure>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initTimeline } from '../../scripts/timeline-motion';
+
+  const section = document.querySelector<HTMLElement>('[data-timeline]');
+  if (section) initTimeline(section);
+</script>
+
+<style>
+  .timeline { background: var(--color-surface-alt); color: var(--color-ink); }
+  .timeline-layout { display: grid; gap: clamp(1.5rem, 3.5vw, 3rem); min-inline-size: 0; }
+  .year-navigation:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: start;
+  }
+  .year-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .year-tabs button, .year-controls button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: var(--control-min);
+    outline-offset: -3px;
+    cursor: pointer;
+  }
+  .year-tabs button {
+    flex: 1 0 auto;
+    min-inline-size: 3.125rem;
+    padding-inline: var(--space-2);
+    color: var(--color-muted);
+    font: var(--weight-medium) var(--type-control-compact) / 1 var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .year-tabs button[aria-selected='true'] { color: var(--color-ink); font-weight: var(--weight-semibold); }
+  [data-year-indicator] {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 2px;
+    background: var(--color-brand);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  [aria-selected='true'] [data-year-indicator] { visibility: visible; }
+  .year-controls { display: flex; gap: var(--space-1); }
+  .year-controls button {
+    inline-size: var(--control-min);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-small);
+  }
+  .year-controls button[aria-disabled='true'] { opacity: .42; cursor: default; }
+  :is(.year-tabs, .year-controls) button:not([aria-disabled='true']):is(:hover, :focus-visible) {
+    background: var(--color-neutral-100);
+  }
+  .timeline-lists { display: grid; gap: var(--space-6); }
+  .year-panel {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    min-inline-size: 0;
+  }
+  .year-record { align-self: center; }
+  .year-panel h3 {
+    color: var(--color-ink);
+    font: var(--weight-medium) clamp(2.5rem, 5vw, 5rem) / 1 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.055em;
+  }
+  .year-panel ul {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: clamp(1rem, 2vw, 2rem);
+    font: var(--weight-medium) clamp(1rem, 1.45vw, 1.25rem) / 1.35 var(--font-body);
+    overflow-wrap: anywhere;
+  }
+  .year-photo {
+    align-self: start;
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    aspect-ratio: 16 / 10;
+    background: var(--color-neutral-100);
+  }
+  .year-photo :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  [data-timeline-ready] .year-panel { grid-area: 1 / 1; visibility: hidden; }
+  [data-timeline-ready] .year-panel[data-current] { visibility: visible; }
+  @media (min-width: 48rem) {
+    .year-panel { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  }
+</style>

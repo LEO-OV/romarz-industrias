@@ -1,0 +1,36 @@
+---
+const paths = {
+  'arrow-up-right': 'M2 10 10 2M4 2h6v6',
+  'arrow-right': 'M3 8h10m-4-4 4 4-4 4',
+  expand: 'M6 3H3v3m7-3h3v3M3 10v3h3m7-3v3h-3',
+  plus: 'M3 8h10M8 3v10',
+  minus: 'M3 8h10',
+  'arrow-left': 'M13 8H3m4-4L3 8l4 4',
+  menu: 'M2 5.5h12m-12 5h12',
+  close: 'm4 4 8 8m0-8-8 8',
+  mail: 'M3 6h18v12H3z M3 7l9 6 9-6',
+  phone: 'M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.5 2a14 14 0 0 1-7.5-7.5L9 8 7 3z',
+  pause: 'M6 3.5v9m4-9v9',
+  play: 'm6 3.5 6 4.5-6 4.5z',
+};
+
+interface Props {
+  name: keyof typeof paths;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const unit = name === 'arrow-up-right' ? 12 : name === 'mail' || name === 'phone' ? 24 : 16;
+---
+<svg class:list={['functional-icon', className]} viewBox={`0 0 ${unit} ${unit}`} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d={paths[name]} vector-effect="non-scaling-stroke" />
+</svg>
+
+<style>
+  .functional-icon {
+    inline-size: var(--icon-size, var(--icon-inline));
+    block-size: var(--icon-size, var(--icon-inline));
+    flex: none;
+    stroke-width: var(--icon-stroke);
+  }
+</style>

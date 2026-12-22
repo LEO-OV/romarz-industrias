@@ -1,0 +1,203 @@
+---
+import NavigationMenu from './NavigationMenu.astro';
+import SiteNavigation from './SiteNavigation.astro';
+import Wordmark from './Wordmark.astro';
+
+interface Props {
+  afterHero?: boolean;
+}
+
+const { afterHero = false } = Astro.props;
+---
+
+<header
+  class:list={['site-header page-shell', afterHero ? 'glass-dark-nav' : 'glass-light-nav']}
+  data-site-header
+  data-header-hidden={afterHero ? '' : undefined}
+  data-surface={afterHero ? 'dark' : 'light'}
+  inert={afterHero}
+>
+  <Wordmark />
+  <SiteNavigation label="Navegación principal" class="hidden md:block" />
+  <NavigationMenu id="header-menu" label="Navegación principal" triggerClass="header-menu-trigger" />
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const heroBrand = document.querySelector<HTMLElement>('[data-hero-brand]');
+  const projects = document.querySelector<HTMLElement>('[data-project-exhibit]');
+  const projectSlot = projects?.querySelector<HTMLElement>('[data-project-menu-slot]');
+  const contact = document.querySelector<HTMLElement>('[data-contact]');
+  const footer = document.querySelector<HTMLElement>('body > footer');
+  const footerEntry = footer?.querySelector<HTMLAnchorElement>('a[href]');
+  const darkSurfaces = [...document.querySelectorAll('[data-home-hero], main > .bg-surface-dark, body > footer.bg-surface-dark')];
+
+  if (header) {
+    let frame = 0;
+    const headerMenu = header.querySelector<HTMLElement>('[data-navigation-menu]');
+    const menuTrigger = header.querySelector<HTMLButtonElement>('[data-menu-trigger]');
+    const headerSlot = menuTrigger?.parentElement;
+    const headerLinks = [...header.querySelectorAll<HTMLElement>(':scope > a, :scope > nav')];
+    let menuOrigin: HTMLElement | null | undefined;
+
+    const keepsFocus = (region: HTMLElement) =>
+      region.contains(document.activeElement) || !!region.querySelector(':popover-open');
+
+    const focusHeaderEntry = () => {
+      const target = menuTrigger?.getClientRects().length ? menuTrigger : header.querySelector('a');
+      target?.focus({ preventScroll: true });
+    };
+
+    function update() {
+      frame = 0;
+      if (!header) return;
+
+      const headerTop = header.offsetTop;
+      const headerBottom = headerTop + header.offsetHeight;
+      const midpoint = (headerTop + headerBottom) / 2;
+      const dark = darkSurfaces.some((surface) => {
+        const { top, bottom } = surface.getBoundingClientRect();
+        return top <= midpoint && midpoint < bottom;
+      });
+      header.dataset.surface = dark ? 'dark' : 'light';
+      header.classList.toggle('glass-dark-nav', dark);
+      header.classList.toggle('glass-light-nav', !dark);
+
+      if (!heroBrand) return;
+
+      // Keep the current controls available until focus or an open menu leaves them.
+      const heroHasFocus = keepsFocus(heroBrand);
+      const heroControlsVisible = heroBrand.getBoundingClientRect().bottom > 0;
+      const keepHeroControls = heroHasFocus && heroControlsVisible;
+      const useSticky = (window.scrollY > 0 && !keepHeroControls) || keepsFocus(header);
+      const footerBounds = footer?.getBoundingClientRect();
+      const contactBounds = contact?.getBoundingClientRect();
+      const readingLine = Math.max(headerBottom + 17, window.innerHeight * 0.22);
+      const atContact = !!contactBounds && contactBounds.top <= readingLine && contactBounds.bottom > 0;
+      const atFooter = !!footerBounds && footerBounds.bottom > 0 &&
+        (footerBounds.top <= readingLine || footerBounds.bottom <= window.innerHeight + 1);
+      const atClosing = atContact || atFooter;
+      const showSticky = useSticky && !atClosing;
+      const projectBounds = projects?.getBoundingClientRect();
+      const contextualSlot = showSticky && projectBounds &&
+        projectBounds.top <= midpoint && midpoint < projectBounds.bottom ? projectSlot : undefined;
+      const immersive = !!contextualSlot;
+      const focused = document.activeElement;
+      const moveFocus = focused === menuTrigger || (immersive && headerLinks.some((link) => link.contains(focused)));
+      const focusClosing = atClosing && (header.contains(focused) || focused === menuTrigger);
+
+      if (atClosing && headerMenu?.matches(':popover-open')) headerMenu.hidePopover();
+
+      header.toggleAttribute('data-header-hidden', !showSticky);
+      header.toggleAttribute('data-header-immersive', immersive);
+      header.inert = !showSticky;
+      heroBrand.toggleAttribute('data-sticky-visible', useSticky);
+      heroBrand.inert = useSticky;
+      for (const link of headerLinks) link.inert = immersive;
+
+      if (menuTrigger && headerSlot) {
+        if (contextualSlot) {
+          contextualSlot.toggleAttribute('data-menu-fixed', contextualSlot.getBoundingClientRect().top < headerTop);
+        }
+        const destination = contextualSlot ?? headerSlot;
+        if (menuTrigger.parentElement !== destination) {
+          destination.prepend(menuTrigger);
+          if (moveFocus) {
+            if (showSticky) focusHeaderEntry();
+            else if (!atClosing) heroBrand.querySelector<HTMLButtonElement>('[data-menu-trigger]')?.focus({ preventScroll: true });
+          }
+        }
+      }
+
+      if (focusClosing) (atFooter ? footerEntry : contact)?.focus({ preventScroll: true });
+      else if (showSticky && heroHasFocus) focusHeaderEntry();
+    }
+
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('pageshow', scheduleUpdate);
+    headerMenu?.addEventListener('beforetoggle', (event) => {
+      if (event.newState === 'open') menuOrigin = menuTrigger?.parentElement;
+    });
+    headerMenu?.addEventListener('toggle', () => {
+      if (!header.inert && !headerMenu.matches(':popover-open') && document.activeElement === document.body &&
+          menuOrigin !== menuTrigger?.parentElement) focusHeaderEntry();
+    });
+    for (const region of [header, heroBrand]) {
+      region?.addEventListener('focusout', scheduleUpdate);
+      region?.querySelector('[data-navigation-menu]')?.addEventListener('toggle', scheduleUpdate);
+    }
+    update();
+  }
+</script>
+
+<style>
+  .site-header {
+    --shell-max: var(--nav-max);
+    --glass-shadow: var(--shadow-navigation);
+    --header-padding: clamp(1rem, 2.2vw, 1.75rem);
+    position: fixed;
+    z-index: 10;
+    inset-block-start: var(--nav-offset);
+    inset-inline: 0;
+    display: flex;
+    min-block-size: var(--nav-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: var(--header-padding);
+    /* Surface and foreground switch together to avoid low-contrast intermediate colors. */
+    transition: opacity var(--duration-control) var(--ease-settle),
+      transform var(--duration-control) var(--ease-settle),
+      visibility var(--duration-control);
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.32);
+    opacity: var(--nav-edge-opacity, 0.55);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header::before { transition: opacity var(--duration-control) var(--ease-settle); }
+  }
+
+  .site-header.glass-light-nav {
+    --nav-edge-opacity: 1;
+    --glass-interaction-tint: color-mix(in srgb, var(--color-brand) 8%, transparent);
+    --glass-active-tint: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  }
+
+  .site-header :global(.navigation-menu) {
+    display: contents;
+  }
+
+  @media (min-width: 48rem) {
+    .site-header :global(.header-menu-trigger) {
+      display: none;
+    }
+  }
+
+  .site-header:is([data-header-hidden], [data-header-immersive]) {
+    opacity: 0;
+    transform: translateY(-0.375rem);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-header:is([data-header-hidden], [data-header-immersive]) {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

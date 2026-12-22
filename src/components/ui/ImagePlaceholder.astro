@@ -1,0 +1,97 @@
+---
+interface Props {
+  label: string;
+  aspect?: string;
+  sizeClass?: string;
+  tone?: 'light' | 'dark';
+  treatment?: 'framed' | 'cinematic';
+  class?: string;
+}
+
+const { label, aspect = '4 / 3', sizeClass, tone = 'light', treatment = 'framed', class: className } = Astro.props;
+---
+
+{treatment === 'cinematic' ? (
+  <div class="cinematic-placeholder" role={label ? 'img' : undefined} aria-label={label || undefined}></div>
+) : (
+  <div class:list={['placeholder', tone, sizeClass, className]} style={{ aspectRatio: aspect }}>
+    <span>{label}</span>
+  </div>
+)}
+
+<style>
+  .placeholder {
+    --field: var(--color-neutral-100);
+    --frame: var(--color-neutral-300);
+    --caption: var(--color-neutral-600);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: end;
+    width: 100%;
+    min-width: 0;
+    padding: clamp(0.65rem, 2vw, 1.5rem);
+    background: var(--field);
+    color: var(--caption);
+    border: var(--border-width) solid var(--frame);
+  }
+
+  .placeholder.dark {
+    --field: var(--color-neutral-700);
+    --frame: var(--color-neutral-600);
+    --caption: var(--color-neutral-200);
+  }
+
+  .placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 9.9%, var(--frame) 10%),
+      linear-gradient(155deg, transparent 48%, var(--frame) 48.2%, transparent 72%),
+      linear-gradient(25deg, var(--frame) 32%, transparent 32.2%);
+    opacity: 0.65;
+  }
+
+  span {
+    max-width: 100%;
+    padding: 0.35rem 0.55rem;
+    border-radius: var(--radius-small);
+    background: var(--field);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
+  }
+
+  .cinematic-placeholder {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      linear-gradient(145deg, var(--color-neutral-400), var(--color-surface-raised) 69%, var(--color-canvas));
+  }
+
+  .cinematic-placeholder::before,
+  .cinematic-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .cinematic-placeholder::before {
+    background:
+      repeating-linear-gradient(var(--placeholder-angle, 14deg), rgb(0 0 0 / 0.33) 0 2px, transparent 3px clamp(1.5rem, 5vw, 5rem)),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 1px, transparent 2px clamp(2.5rem, 9vw, 10rem)),
+      linear-gradient(115deg, var(--placeholder-field, var(--color-neutral-400)), var(--color-surface-raised) 84%);
+    clip-path: var(--placeholder-main-shape, polygon(0 0, 64% 24%, 71% 100%, 0 100%));
+  }
+
+  .cinematic-placeholder::after {
+    background:
+      repeating-linear-gradient(-20deg, rgb(0 0 0 / 0.22) 0 2px, transparent 3px clamp(1.5rem, 4.5vw, 4rem)),
+      linear-gradient(110deg, var(--color-neutral-600), var(--color-surface-raised) 79%);
+    clip-path: var(--placeholder-side-shape, polygon(64% 24%, 90% 11%, 100% 100%, 71% 100%));
+  }
+</style>

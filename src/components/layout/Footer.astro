@@ -1,0 +1,70 @@
+---
+import { company } from '../../data/company';
+import Wordmark from './Wordmark.astro';
+---
+
+<footer class="site-footer bg-surface-dark text-on-dark">
+  <div class="footer-layout page-shell">
+    <Wordmark />
+    <nav aria-label="Navegación secundaria">
+      <ul class="footer-links" role="list">
+        {company.navigation.map(({ href, label }) => (
+          <li><a {href}>{href === '/' ? 'Volver al inicio' : label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <small class="footer-legal">Aviso legal pendiente</small>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    --focus-color: var(--color-focus-dark-surface);
+    background: var(--color-surface-footer);
+  }
+
+  .footer-layout {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+    padding-block: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) 1.2rem;
+    color: var(--color-muted-on-dark);
+    font-size: var(--type-control-compact);
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--space-6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-links a { transition: color var(--duration-fast) var(--ease-control); }
+  }
+
+  .footer-links a:is(:hover, :focus-visible, :active) {
+    color: var(--color-white);
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+  }
+
+  .footer-legal {
+    color: var(--color-subtle-on-dark);
+    font-size: var(--type-meta);
+  }
+
+  @media (min-width: 52rem) {
+    .footer-layout {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: clamp(1.5rem, 4vw, 4rem);
+    }
+
+    .footer-links { justify-content: center; }
+  }
+</style>

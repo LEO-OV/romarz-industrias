@@ -1,0 +1,200 @@
+---
+import FunctionalIcon from '../ui/FunctionalIcon.astro';
+import SiteNavigation from './SiteNavigation.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  triggerClass?: string;
+  iconOnly?: boolean;
+}
+
+const { id, label, triggerClass, iconOnly = false } = Astro.props;
+---
+
+<div class="navigation-menu">
+  <button type="button" popovertarget={id} aria-label="Menú" data-menu-trigger class:list={['menu-toggle glass-interaction control-copy press-feedback', triggerClass, { 'icon-only': iconOnly }]}>
+    <span>Menú</span>
+    <FunctionalIcon name="menu" />
+  </button>
+  <div {id} popover="auto" class="menu-overlay" data-navigation-menu>
+    <button type="button" popovertarget={id} popovertargetaction="hide" class="menu-scrim" tabindex="-1" aria-label="Cerrar menú"></button>
+    <div class="menu-panel glass-dark-strong">
+      <button type="button" popovertarget={id} popovertargetaction="hide" class="menu-toggle glass-interaction icon-only menu-close press-feedback" aria-label="Cerrar menú" autofocus>
+        <FunctionalIcon name="close" />
+      </button>
+      <SiteNavigation {label} variant="stacked" />
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-navigation-menu]').forEach((menu) => {
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) menu.hidePopover();
+    });
+
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget) &&
+          menu.matches(':popover-open')) menu.hidePopover();
+    });
+  });
+</script>
+
+<style>
+  :global(html) {
+    scrollbar-gutter: stable;
+  }
+
+  :global(html:has([data-navigation-menu]:popover-open)) {
+    overflow: hidden;
+  }
+
+  .navigation-menu {
+    --menu-duration: var(--duration-control);
+    --menu-stagger: var(--duration-stagger);
+  }
+
+  .navigation-menu,
+  .menu-toggle {
+    --menu-easing: var(--ease-settle);
+    --glass-interaction-duration: var(--duration-reveal);
+    --glass-interaction-easing: var(--menu-easing);
+  }
+
+  .menu-toggle {
+    display: flex;
+    min-block-size: var(--control-min);
+    align-items: center;
+    gap: 0.65rem;
+    cursor: pointer;
+    border-radius: var(--radius-small);
+  }
+
+  .menu-toggle:focus-visible {
+    outline: var(--focus-width) solid var(--focus-color, var(--color-focus-dark-surface));
+    outline-offset: -2px;
+  }
+
+  .icon-only,
+  :global([data-project-menu-slot]) .menu-toggle {
+    --icon-size: var(--icon-control);
+    min-inline-size: var(--control-min);
+    justify-content: center;
+  }
+
+  .icon-only:not(.menu-close),
+  :global([data-project-menu-slot]) .menu-toggle {
+    margin-inline-end: -0.6875rem;
+  }
+
+  .icon-only > span,
+  :global([data-project-menu-slot]) .menu-toggle > span {
+    display: none;
+  }
+
+  .menu-overlay {
+    --glass-interaction-tint: color-mix(in srgb, var(--color-neutral-200) 6%, transparent);
+    --focus-color: var(--color-focus-dark-surface);
+    grid-template-columns: minmax(0, 1fr) 40%;
+    grid-template-rows: minmax(0, 1fr);
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-white);
+    overflow: hidden;
+  }
+
+  .menu-overlay:popover-open {
+    display: grid;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .menu-scrim {
+    background: color-mix(in srgb, var(--color-canvas) 55%, transparent);
+    cursor: pointer;
+  }
+
+  .menu-panel {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 3svh, 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: max(clamp(1.5rem, 5svh, 3rem), env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-bottom));
+    padding-inline: clamp(1.5rem, 4vw, 4rem) max(var(--page-gutter), env(safe-area-inset-right));
+    --glass-solid: var(--color-canvas);
+    --glass-opacity: 87%;
+    border: 0;
+    border-inline-start: 1px solid color-mix(in srgb, var(--line-on-dark) 50%, transparent);
+    border-radius: 0;
+    background-image:
+      radial-gradient(ellipse at 100% 6%, color-mix(in srgb, var(--color-neutral-500) 13%, transparent), transparent 68%),
+      radial-gradient(ellipse at 0% 90%, color-mix(in srgb, var(--color-neutral-900) 33%, transparent), transparent 75%);
+  }
+
+  .menu-panel > :global(nav) {
+    margin-block: auto;
+  }
+
+  .menu-close {
+    align-self: end;
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-toggle {
+      transition: background-color var(--duration-control) var(--ease-settle);
+    }
+
+    .menu-overlay:popover-open { --menu-duration: var(--duration-panel); }
+
+    .menu-overlay {
+      transition: display var(--menu-duration) allow-discrete, overlay var(--menu-duration) allow-discrete;
+    }
+
+    .menu-overlay:not(:popover-open) {
+      pointer-events: none;
+    }
+
+    .menu-scrim,
+    .menu-panel {
+      opacity: 0;
+      transition: opacity var(--menu-duration) var(--menu-easing), transform var(--menu-duration) var(--menu-easing);
+    }
+
+    .menu-panel {
+      transform: translateX(1.125rem);
+    }
+
+    .menu-overlay:popover-open :is(.menu-scrim, .menu-panel) {
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      .menu-overlay:popover-open .menu-scrim {
+        opacity: 0;
+      }
+
+      .menu-overlay:popover-open .menu-panel {
+        opacity: 0;
+        transform: translateX(1.5rem);
+      }
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .menu-overlay {
+      grid-template-columns: minmax(0, 1fr) min(85%, 28rem);
+    }
+  }
+</style>

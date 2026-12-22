@@ -1,0 +1,188 @@
+---
+import { company } from '../../data/company';
+
+interface Props {
+  label: string;
+  class?: string;
+  variant?: 'inline' | 'stacked';
+}
+
+const { label, class: className, variant = 'inline' } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<nav aria-label={label} class={className} data-site-navigation>
+  <ul class:list={['control-copy nav-links', variant]}>
+    {company.navigation.map(({ href, label }, index) => {
+      const active = !href.includes('#') && (href.replace(/\/$/, '') || '/') === currentPath;
+      return (
+        <li style={variant === 'stacked' ? { '--menu-index': index } : undefined}>
+          <a {href} aria-current={active ? 'page' : undefined} class:list={[variant === 'stacked' && 'glass-interaction']}>
+            <span class="link-label">{label}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-site-navigation] a')];
+
+  const path = location.pathname.replace(/\/$/, '') || '/';
+
+  if (path === '/') {
+    const sections = new Map<string, HTMLElement>();
+    for (const link of links) {
+      const section = link.hash && document.getElementById(link.hash.slice(1));
+      if (section) sections.set(link.pathname + link.hash, section);
+    }
+
+    for (const section of document.querySelectorAll<HTMLElement>('[data-navigation-path]')) {
+      const key = section.dataset.navigationPath;
+      if (key) sections.set(key, section);
+    }
+
+    let activeLink: string | undefined;
+    let frame = 0;
+
+    function updateCurrentSection() {
+      frame = 0;
+      const anchorOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const readingLine = Math.max(anchorOffset + 2, window.innerHeight * 0.24);
+      let nextLink = '/';
+      let closestTop = -Infinity;
+
+      for (const [key, section] of sections) {
+        const { top } = section.getBoundingClientRect();
+        if (top <= readingLine && top > closestTop) {
+          nextLink = key;
+          closestTop = top;
+        }
+      }
+
+      if (activeLink === nextLink) return;
+      activeLink = nextLink;
+
+      for (const link of links) {
+        if (link.pathname + link.hash === activeLink) {
+          link.setAttribute('aria-current', activeLink === '/' ? 'page' : 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateCurrentSection);
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('hashchange', scheduleUpdate);
+    window.addEventListener('pageshow', scheduleUpdate);
+    updateCurrentSection();
+  }
+</script>
+
+<style>
+  .nav-links {
+    display: flex;
+    gap: clamp(0.875rem, 2.3vw, 2rem);
+  }
+
+  .nav-links.stacked {
+    flex-direction: column;
+    gap: clamp(0.875rem, 3svh, 1.75rem);
+  }
+
+  a {
+    display: flex;
+    min-block-size: var(--control-min);
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .inline a {
+    opacity: 0.82;
+  }
+
+  .inline a:is(:hover, :focus-visible, [aria-current]) {
+    opacity: 1;
+  }
+
+  .inline a[aria-current] {
+    font-weight: var(--weight-semibold);
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.45em;
+    text-decoration-thickness: 1px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .inline a {
+      transition: opacity var(--duration-control) var(--ease-settle);
+    }
+  }
+
+  .stacked a {
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-small);
+    color: var(--color-muted-on-dark);
+    text-decoration: none;
+  }
+
+  .stacked a:focus-visible {
+    background-color: var(--glass-interaction-tint);
+    outline-offset: 2px;
+  }
+
+  .stacked .link-label {
+    font-family: var(--font-body);
+    font-size: clamp(1.125rem, 1.9vw, 1.75rem);
+    font-weight: 350;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .stacked a[aria-current] {
+    color: var(--color-neutral-100);
+  }
+
+  .stacked a[aria-current] .link-label {
+    font-weight: var(--weight-medium);
+  }
+
+  .stacked a:is(:hover, :focus-visible, :active) {
+    color: var(--color-white);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stacked li {
+      opacity: 0;
+      transform: translateX(0.375rem);
+      transition: opacity var(--menu-duration) var(--menu-easing), transform var(--menu-duration) var(--menu-easing);
+    }
+
+    :global(.menu-overlay:popover-open) .stacked li {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(var(--menu-index) * var(--menu-stagger));
+    }
+
+    @starting-style {
+      :global(.menu-overlay:popover-open) .stacked li {
+        opacity: 0;
+        transform: translateX(0.375rem);
+      }
+    }
+
+    .stacked .link-label {
+      transition: transform var(--glass-interaction-duration) var(--glass-interaction-easing);
+    }
+
+    .stacked a:is(:hover, :focus-visible) .link-label {
+      transform: translateX(0.1875rem);
+    }
+  }
+</style>

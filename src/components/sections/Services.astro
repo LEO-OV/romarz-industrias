@@ -1,0 +1,324 @@
+---
+import { services } from '../../data/services';
+import ImagePlaceholder from '../ui/ImagePlaceholder.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const formatNumber = (number: number) => String(number).padStart(2, '0');
+---
+
+<section id="servicios" tabindex="-1" data-service-exhibit aria-labelledby="titulo-servicios" class="bg-surface-dark text-on-dark">
+  <div class="service-stage page-shell" data-service-stage>
+    <SectionHeading id="titulo-servicios" title="Nuestros servicios" class="service-heading" />
+    <ol class="service-slides" role="list">
+      {services.map(({ id, title, description }, index) => (
+        <li id={`servicio-${id}`} class="service-slide" data-service-slide={index === 0 ? 'active' : 'next'}>
+          <div class="service-copy">
+            <span aria-hidden="true" class="service-eyebrow technical-label">Nuestros servicios</span>
+            <h3 class="service-name">{title}</h3>
+            <p class="service-description body-copy">{description}</p>
+          </div>
+          <figure class="service-media">
+            <ImagePlaceholder label={`Fotografía pendiente de ${title}`} treatment="cinematic" />
+            <figcaption class="glass-dark-strong technical-label">Fotografía pendiente</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ol>
+
+    <div class="service-indicator technical-label">
+      <span data-service-current aria-hidden="true">{formatNumber(1)}</span>
+      <div class="service-segments" role="group" aria-label="Elegir servicio" data-service-controls inert>
+        {services.map(({ id, title }, index) => (
+          <button
+            type="button"
+            data-service-segment
+            aria-label={`Servicio ${formatNumber(index + 1)}: ${title}`}
+            aria-controls={`servicio-${id}`}
+            aria-current={index === 0 ? 'true' : undefined}
+          >
+            <span class="service-segment-number" aria-hidden="true">{formatNumber(index + 1)}</span>
+          </button>
+        ))}
+      </div>
+      <span aria-hidden="true">{formatNumber(services.length)}</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initServicesMotion } from '../../scripts/services-motion';
+
+  const section = document.querySelector<HTMLElement>('[data-service-exhibit]');
+  if (section) initServicesMotion(section);
+</script>
+
+<style>
+  section {
+    --focus-color: var(--color-focus-dark-surface);
+    --service-entry: 0;
+    --service-entry-dim: 0.42;
+    --service-entry-shift: clamp(1rem, 2.6svh, 1.5rem);
+    --service-entry-title-end: 0.87;
+    --service-entry-label-start: 0.46;
+    --service-transition: var(--duration-state);
+    --service-easing: var(--ease-travel);
+    --service-gap: clamp(1.375rem, 4vw, 4.75rem);
+    --service-media-ratio: 1.55;
+    background:
+      radial-gradient(ellipse at 72% 30%, color-mix(in srgb, var(--color-neutral-900) 65%, transparent), transparent 65%),
+      var(--color-canvas);
+  }
+
+  .service-stage {
+    display: grid;
+    gap: clamp(1.75rem, 4vh, 3rem);
+    padding-block: var(--section-space);
+  }
+
+  .service-slides {
+    display: grid;
+  }
+
+  .service-slide {
+    display: grid;
+    gap: var(--service-gap);
+    align-items: center;
+    min-inline-size: 0;
+    padding-block: clamp(1.75rem, 4vw, 3rem);
+    border-block-start: 1px solid var(--line-on-dark);
+  }
+
+  .service-copy {
+    min-inline-size: 0;
+  }
+
+  .service-eyebrow {
+    display: none;
+    color: var(--color-neutral-300);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .service-name {
+    margin-block: clamp(0.75rem, 1.8vw, 1.5rem);
+    font-size: var(--type-feature);
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .service-description {
+    max-inline-size: 40ch;
+    color: var(--color-muted-on-dark);
+  }
+
+  .service-media {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    justify-items: start;
+    min-inline-size: 0;
+    aspect-ratio: var(--service-media-ratio);
+    overflow: hidden;
+    border-radius: var(--radius-large);
+    background: var(--color-surface-raised);
+  }
+
+  .service-slide:nth-child(even) .service-media {
+    --placeholder-angle: -19deg;
+    --placeholder-field: var(--color-neutral-400);
+    --placeholder-main-shape: polygon(0 15%, 58% 0, 58% 100%, 0 100%);
+    --placeholder-side-shape: polygon(58% 0, 100% 28%, 100% 100%, 58% 100%);
+  }
+
+  .service-slide:nth-child(3) .service-media {
+    --placeholder-angle: 32deg;
+    --placeholder-field: var(--color-neutral-500);
+  }
+
+  .service-slide:nth-child(4) .service-media {
+    --placeholder-angle: -35deg;
+    --placeholder-field: var(--color-neutral-400);
+  }
+
+  .service-media figcaption {
+    --glass-solid: var(--color-surface-elevated);
+    --panel-radius: var(--radius-small);
+    z-index: 1;
+    margin: clamp(0.625rem, 2vw, 1.25rem);
+    padding: 0.45rem 0.65rem;
+    color: var(--color-neutral-200);
+  }
+
+  .service-indicator {
+    display: none;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--color-neutral-300);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .service-indicator [data-service-current] {
+    color: var(--color-white);
+  }
+
+  .service-segments {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .service-segments button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(1.5rem, 2.5vw, 2rem);
+    block-size: var(--space-6);
+    border-radius: var(--radius-small);
+    cursor: pointer;
+  }
+
+  .service-segments button::before {
+    content: '';
+    inline-size: 100%;
+    block-size: 2px;
+    border-radius: var(--radius-small);
+    background: var(--color-control-line);
+  }
+
+  .service-segments button:is([aria-current], :hover, :focus-visible, :active)::before {
+    background: var(--color-neutral-200);
+  }
+
+  .service-segment-number {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    color: var(--color-neutral-100);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .service-segments button:is(:hover, :focus-visible) .service-segment-number {
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .service-segments button::before {
+      transition: scale var(--duration-fast) var(--ease-settle),
+        background-color var(--duration-fast) var(--ease-settle);
+    }
+
+    .service-segments button[aria-current]::before { scale: 1 1.5; }
+    .service-segments button:active::before { scale: 0.94 1.5; }
+  }
+
+  @media (min-width: 48rem) {
+    .service-slide {
+      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    }
+  }
+
+  @media (min-width: 56rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+    section[data-services-pinned] {
+      scroll-margin-block-start: calc(-1 * var(--nav-clearance));
+      min-block-size: calc(var(--scene-height) + var(--service-travel));
+    }
+
+    [data-services-pinned] .service-stage {
+      position: sticky;
+      inset-block-start: 0;
+      min-block-size: var(--scene-height);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: clamp(1rem, 3svh, 2rem);
+      padding-block: var(--nav-clearance) clamp(1.75rem, 5svh, 3.5rem);
+    }
+
+    [data-services-pinned] .service-stage > :global(.service-heading) {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: max(var(--nav-clearance), var(--section-space));
+      inset-inline-start: 0;
+      margin: 0;
+      opacity: clamp(0, 1 - var(--service-entry) / var(--service-entry-title-end), 1);
+      pointer-events: none;
+    }
+
+    [data-services-pinned] .service-slides {
+      opacity: calc(var(--service-entry-dim) + (1 - var(--service-entry-dim)) * var(--service-entry));
+      translate: 0 calc(var(--service-entry-shift) * (1 - var(--service-entry)));
+    }
+
+    [data-services-pinned] .service-eyebrow {
+      display: block;
+      opacity: clamp(0, (var(--service-entry) - var(--service-entry-label-start)) / (1 - var(--service-entry-label-start)), 1);
+    }
+
+    [data-services-pinned] .service-slide {
+      --copy-opacity: 0;
+      --copy-direction: 1;
+      --media-inset: 100%;
+      grid-area: 1 / 1;
+      padding: 0;
+      border: 0;
+      pointer-events: none;
+    }
+
+    [data-services-pinned] [data-service-slide='previous'] {
+      --copy-direction: -1;
+      --media-inset: 0%;
+    }
+
+    [data-services-pinned] [data-service-slide='active'] {
+      --copy-opacity: 1;
+      --copy-direction: 0;
+      --media-inset: 0%;
+    }
+
+    [data-services-pinned] .service-copy {
+      opacity: var(--copy-opacity);
+      translate: 0 calc(var(--copy-direction) * 0.375rem);
+    }
+
+    [data-services-pinned] .service-media {
+      inline-size: 100%;
+      max-block-size: 100%;
+      align-self: center;
+      clip-path: inset(0 0 var(--media-inset) 0 round var(--radius-large));
+    }
+
+    [data-services-presenting]:not([data-services-jump]) .service-copy {
+      transition: translate var(--duration-secondary) var(--ease-settle);
+    }
+
+    [data-services-presenting]:not([data-services-jump]) .service-media {
+      transition: clip-path var(--service-transition) var(--service-easing);
+    }
+
+    [data-services-pinned] .service-media :global(:is(img, .cinematic-placeholder)) {
+      scale: 1.03;
+    }
+
+    [data-services-pinned] [data-service-slide='active'] .service-media :global(:is(img, .cinematic-placeholder)) {
+      scale: 1;
+    }
+
+    [data-services-presenting]:not([data-services-jump]) .service-media :global(:is(img, .cinematic-placeholder)) {
+      transition: scale var(--service-transition) var(--service-easing);
+    }
+
+    [data-services-pinned] .service-indicator {
+      display: flex;
+      opacity: clamp(0, (var(--service-entry) - var(--service-entry-label-start)) / (1 - var(--service-entry-label-start)), 1);
+    }
+
+    [data-services-pinned]:not([data-services-presenting]) .service-indicator:not(:focus-within) {
+      pointer-events: none;
+    }
+
+    [data-services-pinned] .service-indicator:focus-within {
+      opacity: 1;
+    }
+  }
+</style>

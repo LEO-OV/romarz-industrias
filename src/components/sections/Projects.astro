@@ -1,0 +1,175 @@
+---
+import { featuredProjects } from '../../data/projects';
+import ProjectCard from '../projects/ProjectCard.astro';
+import ButtonSecondary from '../ui/ButtonSecondary.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const highlights = featuredProjects.slice(0, 4);
+---
+
+<section id="proyectos-destacados" data-navigation-path="/proyectos/" data-project-exhibit data-photo-gallery aria-labelledby="titulo-proyectos" class="bg-surface-dark text-on-dark">
+  <div class="project-stage page-shell" data-project-stage>
+    <div class="project-heading">
+      <SectionHeading id="titulo-proyectos" title="Proyectos" class="project-heading-title" reveal />
+      <div class="project-catalog">
+        <ButtonSecondary href="/proyectos/" variant="catalog">Ver todos los proyectos</ButtonSecondary>
+      </div>
+      <div class="project-menu-slot" data-project-menu-slot></div>
+    </div>
+    <div class="project-window" data-project-window data-reveal="media">
+      <ul class="project-track" data-project-track>
+        {highlights.map((project) => <li><ProjectCard {project} variant="featured" /></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initProjectExhibit } from '../../scripts/project-exhibit';
+
+  const exhibit = document.querySelector<HTMLElement>('[data-project-exhibit]');
+  if (exhibit) initProjectExhibit(exhibit);
+</script>
+
+<style>
+  section {
+    scroll-margin-block-start: calc(-1 * var(--nav-clearance));
+    --project-gap: var(--bento-gap);
+    --project-edge: 0.375rem;
+    --project-photo-ratio: 1.6;
+    --project-slide-share: 0.88;
+    --focus-color: var(--color-focus-dark-surface);
+    background-image: radial-gradient(ellipse at 88% 18%, color-mix(in srgb, var(--color-neutral-800) 24%, transparent), transparent 60%);
+  }
+
+  .project-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.75rem, 2.5svh, 1.5rem);
+    padding-block: clamp(2.5rem, 6svh, 4.375rem);
+  }
+
+  .project-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'title catalog menu';
+    align-items: center;
+    gap: 0.625rem 1rem;
+  }
+
+  .project-heading :global(.project-heading-title) {
+    grid-area: title;
+    --section-title-size: clamp(2.125rem, 4vw, 3.125rem);
+  }
+
+  .project-catalog {
+    grid-area: catalog;
+    justify-self: center;
+  }
+
+  .project-menu-slot {
+    grid-area: menu;
+    display: grid;
+    justify-items: end;
+    justify-self: end;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+
+  .project-menu-slot[data-menu-fixed] > :global(button) {
+    position: fixed;
+    z-index: 11;
+    inset-block-start: var(--nav-offset);
+    inset-inline-end: max(var(--gutter-end), calc((100% - var(--shell-max, var(--page-max)) - var(--gutter-start) + var(--gutter-end)) / 2));
+    background-color: color-mix(in srgb, var(--color-surface-dark) 85%, transparent);
+  }
+
+  .project-menu-slot[data-menu-fixed] > :global(button:is(:hover, :focus-visible)) {
+    background-color: color-mix(in srgb, var(--color-neutral-800) 85%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .project-menu-slot > :global(button) {
+      animation: project-menu-enter 220ms ease both;
+    }
+
+    @keyframes project-menu-enter {
+      from { opacity: 0; }
+    }
+  }
+
+  @media (width < 40rem) {
+    .project-heading {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'title menu' 'catalog catalog';
+    }
+  }
+
+  .project-window {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--project-edge);
+    scrollbar-width: none;
+  }
+
+  .project-window::-webkit-scrollbar {
+    display: none;
+  }
+
+  .project-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% * var(--project-slide-share));
+    gap: var(--project-gap);
+    padding: var(--project-edge) var(--project-edge) 0.875rem;
+  }
+
+  .project-track > li {
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      --project-slide-share: 0.7;
+    }
+  }
+
+  @media (min-width: 48rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-stage {
+      --shell-max: max(var(--page-max), 140svh);
+    }
+
+    section[data-project-pinned] {
+      min-block-size: calc(var(--project-stage-height, var(--scene-height)) + var(--project-distance));
+    }
+
+    [data-project-pinned] .project-stage {
+      position: sticky;
+      inset-block-start: 0;
+      min-block-size: var(--scene-height);
+      align-content: center;
+      padding-block: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-bottom));
+    }
+
+    [data-project-pinned] .project-heading :global(:is(a, button)) {
+      /* The pinned heading already clears the contextual menu offset. */
+      scroll-margin-block-start: calc(var(--nav-offset) - var(--nav-clearance));
+    }
+
+    .project-window {
+      /* Reserve room for the heading without compressing the photographs. */
+      inline-size: 100%;
+      max-inline-size: calc((var(--scene-height) - 8rem) * var(--project-photo-ratio) / var(--project-slide-share) + 2 * var(--project-edge));
+      justify-self: center;
+    }
+
+    [data-project-pinned] .project-window {
+      overflow: clip;
+    }
+
+    [data-project-pinned] .project-track {
+      transform: translateX(var(--project-shift, 0px));
+    }
+  }
+</style>

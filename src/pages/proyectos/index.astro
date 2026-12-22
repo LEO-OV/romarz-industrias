@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortfolioHero from '../../components/projects/PortfolioHero.astro';
+import ProjectCard from '../../components/projects/ProjectCard.astro';
+import { catalogProjects, categoryLabels, projectCategories } from '../../data/projects';
+---
+
+<BaseLayout
+  title="Proyectos | Romarz Industrias"
+  description="Portafolio de proyectos corporativos, comerciales, residenciales y médicos de Romarz Industrias."
+>
+  <PortfolioHero />
+  <section class="page-shell py-8 md:py-12" aria-label="Catálogo de proyectos" id="catalogo">
+    <div class="toolbar">
+      <div role="group" aria-label="Filtrar por categoría" hidden data-filters>
+        <button data-filter="" aria-pressed="true">Todos</button>
+        {projectCategories.map(category => (
+          <button data-filter={categoryLabels[category].toLowerCase()} aria-pressed="false">{categoryLabels[category]}</button>
+        ))}
+      </div>
+      <p role="status" class="metadata text-muted">{catalogProjects.length} proyectos</p>
+    </div>
+    <ul class="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+      {catalogProjects.map(project => (
+        <li data-category={categoryLabels[project.category].toLowerCase()}><ProjectCard {project} /></li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  if (filters) {
+    const buttons = [...filters.querySelectorAll<HTMLButtonElement>('button')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-category]')];
+    const status = document.querySelector('#catalogo [role="status"]');
+    function applyFilter() {
+      const param = new URL(location.href).searchParams.get('categoria');
+      const selected = buttons.find(button => button.dataset.filter === param) ?? buttons[0];
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
+      let count = 0;
+      for (const item of items) {
+        item.hidden = !!selected.dataset.filter && item.dataset.category !== selected.dataset.filter;
+        if (!item.hidden) count++;
+      }
+      if (status) status.textContent = count === 1 ? '1 proyecto' : `${count} proyectos`;
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      const url = new URL(location.href);
+      if (button.dataset.filter) url.searchParams.set('categoria', button.dataset.filter);
+      else url.searchParams.delete('categoria');
+      history.replaceState(history.state, '', url);
+      applyFilter();
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        items.filter(item => !item.hidden).slice(0, 6).forEach((item, i) =>
+          item.animate([{opacity: .45, translate: '0 10px'}, {opacity: 1, translate: 'none'}],
+            {duration: 450, delay: i * 45, fill: 'backwards', easing: 'ease-out'}));
+      }
+    }));
+    filters.hidden = false;
+    applyFilter();
+  }
+</script>
+
+<style>
+  .toolbar, [data-filters]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .375rem;
+  }
+  .toolbar {
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+  button {
+    min-height: var(--control-min);
+    padding-inline: clamp(.75rem, 1.5vw, 1.375rem);
+    border-radius: var(--radius-large);
+    font-size: .875rem;
+    cursor: pointer;
+    background: var(--color-surface-alt);
+  }
+  button:hover { background: var(--color-neutral-200); }
+  button[aria-pressed="true"] {
+    color: var(--color-on-dark);
+    background: var(--color-surface-dark);
+    font-weight: var(--weight-semibold);
+  }
+  @media (max-width: 32rem) {
+    [data-filters]:not([hidden]) { width: 100%; gap: .25rem; }
+    button { flex: auto; font-size: .8125rem; padding-inline: .375rem; }
+    .toolbar { gap: .75rem; padding-bottom: .875rem; }
+  }
+  @media (max-width: 22.5rem) {
+    button { flex-basis: 30%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: background-color var(--duration-control), color var(--duration-control); }
+  }
+</style>

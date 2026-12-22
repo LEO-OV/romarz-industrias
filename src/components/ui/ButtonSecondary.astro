@@ -1,0 +1,126 @@
+---
+import FunctionalIcon from './FunctionalIcon.astro';
+type Props = {
+  href: string;
+  label?: string;
+  direction?: 'forward' | 'back';
+  variant?: 'default' | 'editorial' | 'catalog';
+  class?: never;
+} | {
+  variant: 'project';
+  class: string;
+  href?: never;
+  label?: never;
+  direction?: never;
+};
+
+const { href, label, direction = 'forward', variant = 'default', class: className } = Astro.props;
+const Tag = variant === 'project' ? 'span' : 'a';
+---
+
+<Tag {href} aria-label={label} data-glass-light={variant === 'editorial' || variant === 'catalog' ? '' : undefined} class:list={[
+  variant !== 'default'
+    ? 'editorial-link control-copy'
+    : 'text-link control-copy',
+  variant === 'editorial' && 'editorial-cta glass-dark-subtle press-feedback',
+  variant === 'catalog' && 'catalog-link glass-dark-nav press-feedback',
+  variant === 'project' && 'project-link glass-dark-subtle',
+  className,
+]}>
+  {direction === 'back' && <FunctionalIcon name="arrow-left" />}
+  <slot />
+  {direction === 'forward' && <FunctionalIcon name="arrow-up-right" />}
+</Tag>
+
+<style>
+  .text-link {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-end: var(--space-1);
+    border-block-end: var(--border-width) solid currentColor;
+    color: var(--color-brand);
+    font-weight: var(--weight-semibold);
+  }
+
+  .text-link:is(:hover, :focus-visible, :active) { color: var(--color-ink); }
+  .text-link:active { color: var(--color-interaction-active); }
+
+  .editorial-cta,
+  .catalog-link { min-block-size: var(--control-min); }
+
+  .editorial-link {
+    --icon-size: var(--icon-compact);
+    padding-inline: 0.875rem;
+    font-size: var(--type-control-compact);
+    text-decoration-color: var(--line-on-dark);
+  }
+
+  .editorial-cta,
+  .project-link { --glass-blur: var(--glass-blur-compact); }
+
+  .editorial-cta { font-weight: var(--weight-semibold); }
+
+  .editorial-cta:not(:hover, :focus-visible, :active) {
+    --glass-opacity: 58%;
+    border-color: var(--line-on-dark-emphasized);
+    color: var(--color-on-dark);
+  }
+
+  .editorial-cta:is(:hover, :focus-visible, :active) {
+    --glass-solid: var(--color-surface-raised);
+    border-color: var(--line-on-dark);
+  }
+
+  .catalog-link {
+    gap: 0.875rem;
+    padding: 0.875rem clamp(1.125rem, 2.2vw, 1.75rem);
+    color: var(--color-surface-alt);
+    font-size: var(--type-control);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .catalog-link:is(:hover, :focus-visible, :active) {
+    --glass-solid: var(--color-surface-raised);
+    border-color: var(--line-on-dark-emphasized);
+    color: var(--color-white);
+  }
+
+  .project-link {
+    --glass-solid: var(--color-surface-dark);
+    --glass-opacity: 78%;
+    min-block-size: 2.5rem;
+    text-decoration: none;
+  }
+
+  :is(.editorial-cta, .catalog-link):active {
+    --glass-solid: var(--color-surface-dark);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial-link {
+      transition: background-color var(--duration-fast) var(--ease-settle),
+        border-color var(--duration-fast) var(--ease-settle),
+        color var(--duration-fast) var(--ease-settle);
+    }
+
+    .editorial-link :global(.functional-icon) {
+      transition: transform var(--duration-control) var(--ease-settle),
+        scale var(--press-duration, var(--duration-release)) var(--ease-settle);
+    }
+
+    .catalog-link {
+      transition-duration: var(--duration-secondary);
+    }
+
+    .editorial-link:is(:hover, :focus-visible, :active) :global(.functional-icon) {
+      transform: translate(1px, -1px);
+    }
+
+    .catalog-link:is(:hover, :focus-visible, :active) :global(.functional-icon) {
+      transform: translate(var(--motion-arrow), calc(-1 * var(--motion-arrow)));
+    }
+  }
+</style>

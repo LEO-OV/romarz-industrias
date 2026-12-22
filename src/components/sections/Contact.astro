@@ -1,0 +1,232 @@
+---
+import FunctionalIcon from '../ui/FunctionalIcon.astro';
+import ResponsivePhoto from '../ui/ResponsivePhoto.astro';
+import { company } from '../../data/company';
+import contactPhoto from '../../assets/images/company/contact-window.webp';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const contactMethods = [
+  {
+    label: 'Correo electrónico',
+    value: company.email,
+    href: `mailto:${company.email}`,
+    icon: 'mail' as const,
+  },
+  {
+    label: 'Teléfono',
+    value: company.phone,
+    href: `tel:${company.phone.replace(/\D/g, '')}`,
+    icon: 'phone' as const,
+  },
+];
+---
+
+<section id="contacto" tabindex="-1" aria-labelledby="titulo-contacto" class="contact bg-surface-dark text-on-dark" data-contact>
+  <div class="contact-scene" aria-hidden="true">
+    <div class="contact-photo-frame" data-reveal="photo">
+      <ResponsivePhoto
+        src={contactPhoto}
+        alt=""
+        sizes="100vw"
+        class="contact-photo"
+      />
+    </div>
+    <div class="contact-shade glass-media"></div>
+  </div>
+  <div class="contact-layout page-shell">
+    <div class="contact-copy">
+      <SectionHeading id="titulo-contacto" title="Hablemos de tu proyecto" class="contact-title" reveal />
+      <address class="contact-address" data-reveal>
+        <ul role="list">
+          {contactMethods.map(({ label, value, href, icon }) => (
+            <li data-reveal-item>
+              <a {href} class="contact-channel glass-interaction">
+                <FunctionalIcon name={icon} />
+                <span><span class="sr-only">{label}: </span>{value}</span>
+                <FunctionalIcon name="arrow-up-right" class="contact-arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="contact-status">Datos de contacto provisionales.</p>
+      </address>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initContactMotion } from '../../scripts/contact-motion';
+
+  const section = document.querySelector<HTMLElement>('[data-contact]');
+  if (section) initContactMotion(section);
+</script>
+
+<style>
+  .contact {
+    scroll-margin-block-start: calc(-1 * var(--nav-clearance));
+    --focus-color: var(--color-focus-dark-surface);
+    --contact-visual-progress: var(--contact-entry, 1);
+    --contact-parallax: clamp(0.6rem, 2svh, 1.125rem);
+    position: relative;
+    isolation: isolate;
+    background: var(--color-neutral-950);
+  }
+
+  .contact-scene {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .contact-photo-frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  :global(.contact-photo) {
+    position: absolute;
+    inset: -4% 0;
+    inline-size: 100%;
+    block-size: 108%;
+    object-fit: cover;
+    object-position: 42% 53%;
+    transform: translateY(calc((1 - 2 * var(--contact-visual-progress)) * var(--contact-parallax)))
+      scale(calc(1 + 0.025 * (1 - var(--contact-visual-progress))));
+  }
+
+  .contact-scene::before,
+  .contact-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 40%;
+  }
+
+  .contact-scene::before {
+    z-index: 1;
+    background: color-mix(in srgb, var(--color-canvas) 66%, transparent);
+    backdrop-filter: blur(var(--glass-blur-subtle)) saturate(92%);
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.38) 9%, rgb(0 0 0 / 0.82) 20%, black 29%);
+  }
+
+  .contact-scene::after {
+    z-index: 2;
+    inset-inline-start: 32%;
+    background: radial-gradient(ellipse 72% 47% at 69% 28%, rgb(232 232 232 / 0.2), transparent 76%);
+    --contact-light: calc(var(--contact-visual-progress) * (2 - var(--contact-visual-progress)));
+    opacity: calc(0.14 + 0.48 * var(--contact-light));
+    translate: calc(2% - 4% * var(--contact-light)) 0;
+  }
+
+  .contact-shade {
+    z-index: 3;
+    --glass-media-tint: rgb(16 16 16 / 0.16);
+    --glass-media-sheen: radial-gradient(ellipse at 24% 27%, rgb(221 221 221 / 0.12), transparent 57%);
+    --glass-media-reflection: linear-gradient(94deg, transparent 30%, rgb(11 11 11 / 0.36) 100%);
+    --glass-media-vignette: linear-gradient(180deg, rgb(0 0 0 / 0.45), transparent 32%);
+    --glass-media-shade: linear-gradient(
+      180deg,
+      transparent 34%,
+      rgb(0 0 0 / 0.09) 51%,
+      rgb(0 0 0 / 0.30) 68%,
+      rgb(0 0 0 / 0.64) 86%,
+      black 100%
+    );
+  }
+
+  .contact-layout {
+    display: grid;
+    justify-items: end;
+    align-items: center;
+    min-block-size: 86svh;
+    padding-block: clamp(3rem, 8svh, 5.25rem);
+  }
+
+  .contact-copy {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 30rem;
+    color: var(--color-on-dark);
+  }
+
+  .contact-copy > :global(.contact-title) {
+    max-inline-size: 19ch;
+    font-family: var(--font-body);
+    font-size: clamp(1.9rem, 3.65vw, 3.2rem);
+    font-weight: 380;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+  }
+
+  .contact-address {
+    margin-block-start: clamp(1rem, 2.2vw, 1.75rem);
+    font-style: normal;
+  }
+
+  .contact-address li + li { margin-block-start: 0.4rem; }
+
+  .contact-channel {
+    --glass-interaction-tint: rgb(222 222 222 / 0.1);
+    display: flex;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    align-items: center;
+    gap: clamp(0.55rem, 1vw, 0.85rem);
+    min-block-size: var(--space-12);
+    padding: 0.65rem 0.7rem;
+    color: var(--color-white);
+    border-radius: var(--radius-medium);
+    font-size: clamp(1.05rem, 1.75vw, 1.45rem);
+    font-weight: var(--weight-semibold);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-channel > span { min-inline-size: 0; }
+
+  .contact-channel :global(.functional-icon) {
+    --icon-size: var(--icon-contact);
+    color: var(--color-neutral-200);
+  }
+
+  .contact-channel :global(.contact-arrow) {
+    --icon-size: 0.85rem;
+    transition: transform var(--duration-control) var(--ease-settle);
+  }
+
+  .contact-channel:is(:hover, :focus-visible) :global(.contact-arrow) {
+    transform: translate(2px, -2px);
+  }
+
+  .contact-status {
+    margin-block-start: 0.95rem;
+    color: var(--color-neutral-200);
+    font-size: var(--type-meta);
+  }
+
+  @media (min-width: 60rem) {
+    .contact-copy { inline-size: 39%; }
+  }
+
+  @media (width < 60rem) {
+    :global(.contact-photo) { object-position: 48% 54%; }
+
+    .contact-scene::before {
+      inset-inline-start: 0;
+      background-color: color-mix(in srgb, var(--color-canvas) 69%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, black 22% 78%, transparent);
+    }
+
+    .contact-scene::after { inset-inline-start: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact { --contact-visual-progress: 1; }
+
+    :global(.contact-photo),
+    .contact-channel:is(:hover, :focus-visible) :global(.contact-arrow) { transform: none; }
+
+    .contact-channel :global(.contact-arrow) { transition: none; }
+  }
+</style>

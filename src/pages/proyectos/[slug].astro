@@ -1,0 +1,50 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectDetails from '../../components/projects/ProjectDetails.astro';
+import ButtonSecondary from '../../components/ui/ButtonSecondary.astro';
+import ProjectGallery from '../../components/projects/ProjectGallery.astro';
+import { catalogProjects as projects } from '../../data/projects';
+import type { Project } from '../../types/projects';
+
+export const getStaticPaths = (() => projects.map((project) => ({
+  params: { slug: project.slug },
+  props: { project },
+}))) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const index = projects.findIndex(({ slug }) => slug === project.slug);
+const next = projects[(index + 1) % projects.length];
+---
+
+<BaseLayout
+  title={`${project.title} | Romarz Industrias`}
+  description={project.description ?? `Ficha de ${project.title} en el portafolio de Romarz Industrias.`}
+>
+  <article class="page-shell pt-8 pb-16 md:pt-12 md:pb-24">
+    <ButtonSecondary href="/proyectos/#catalogo" direction="back">Volver al portafolio</ButtonSecondary>
+    <h1 class="page-title mt-8 mb-6 max-w-[19ch] text-balance max-sm:[--type-page:clamp(2.5rem,11vw,3rem)]">{project.title}</h1>
+    <ProjectDetails {project} layout="full" />
+    <ProjectGallery {project} />
+    {project.description && <p class="mt-8 max-w-[65ch] text-base leading-relaxed text-muted">{project.description}</p>}
+    <nav aria-label="Recorrido de proyectos" class="mt-12 grid gap-3 md:mt-18">
+      <span class="technical-label text-muted">Siguiente proyecto</span>
+      <ButtonSecondary href={`/proyectos/${next.slug}/`}>{next.title}</ButtonSecondary>
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  const back = document.querySelector<HTMLAnchorElement>('a[href="/proyectos/#catalogo"]');
+  if (back && document.referrer) {
+    const source = new URL(document.referrer);
+    if (source.origin === location.origin && source.pathname === '/proyectos/') {
+      const category = source.searchParams.get('categoria');
+      if (category) back.href = `/proyectos/?categoria=${encodeURIComponent(category)}#catalogo`;
+    }
+  }
+</script>

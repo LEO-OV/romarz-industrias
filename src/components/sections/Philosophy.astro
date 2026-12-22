@@ -1,0 +1,367 @@
+---
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const principles = [
+  { key: 'mission', title: 'Misión', text: 'Satisfacer las necesidades de construcción con calidad, rapidez y eficiencia, apoyándonos en las capacidades de nuestro equipo de trabajo.' },
+  { key: 'vision', title: 'Visión', text: 'Ser una empresa de referencia en el sector de la construcción, dentro y fuera de la ciudad, mediante la excelencia de nuestros proyectos.' },
+];
+
+const values = [
+  { title: 'Actitud de servicio', mark: 'M3 14h4l4-4h7l2 2-5 5H7l-4 3M3 7h10m-3-3 3 3-3 3' },
+  { title: 'Compromiso', mark: 'M3 12 8 7l5 5-5 5-5-5Zm8 0 5-5 5 5-5 5-5-5Z' },
+  { title: 'Responsabilidad', mark: 'M5 10V6l7-3 7 3v4c0 5-3 8-7 11-4-3-7-6-7-11Zm4 2 2 2 4-4' },
+  { title: 'Integridad', mark: 'm12 3 8 5v8l-8 5-8-5V8l8-5Zm0 0v18M4 8l8 5 8-5' },
+  { title: 'Honestidad', mark: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Zm12 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z' },
+];
+---
+
+<section aria-labelledby="titulo-filosofia" class="philosophy section-space" data-philosophy>
+  <div class="page-shell">
+    <div class="philosophy-heading">
+      <SectionHeading id="titulo-filosofia" title="Nuestra filosofía" reveal />
+    </div>
+
+    <div class="bento-grid">
+      {principles.map(({ key, title, text }) => (
+        <div class:list={['principle', key, 'glass-light-panel']} data-philosophy-panel>
+          <div class="principle-heading">
+            <h3>{title}</h3>
+            <svg class="principle-drawing" viewBox="0 0 220 125" fill="none" aria-hidden="true" focusable="false">
+              {key === 'mission' ? (
+                <g stroke="currentColor">
+                  <path class="drawing-guide" d="M57 63h132M123 5v114M81 21l84 84m0-84-84 84M66 15h114v96H66z"/>
+                  <circle cx="123" cy="63" r="50" opacity=".58"/>
+                  <circle cx="123" cy="63" r="35" opacity=".72"/>
+                  <circle cx="123" cy="63" r="19"/>
+                  <g class="mission-compass">
+                    <path class="mission-trace" pathLength="1" d="M74 99l49-36 50-37m-18 1 18-1-6 16"/>
+                    <path d="m78 77 5-2m80-24 5-2" opacity=".65"/>
+                  </g>
+                  <circle class="mission-node" cx="123" cy="63" r="3.5" fill="currentColor"/>
+                </g>
+              ) : (
+                <g stroke="currentColor">
+                  <g class="vision-guides">
+                    <path class="drawing-guide" d="M36 105h159M62 14v95m43-89v89m43-95v95m43-95v95"/>
+                    <path d="M45 41v48m63-26v48m83-82v48m-62-70v48" stroke-dasharray="2 4" opacity=".58"/>
+                  </g>
+                  <g class="vision-base">
+                    <path d="m45 89 63 22 83-34-62-22-84 34Z" fill="currentColor" fill-opacity=".12"/>
+                  </g>
+                  <g class="vision-middle">
+                    <path d="m45 65 63 22 83-34-62-22-84 34Z" fill="currentColor" fill-opacity=".22"/>
+                  </g>
+                  <g class="vision-top">
+                    <path d="m45 41 63 22 83-34-62-22-84 34Z" fill="currentColor" fill-opacity=".32"/>
+                  </g>
+                  <circle class="vision-node" cx="191" cy="29" r="3.5" fill="currentColor"/>
+                </g>
+              )}
+            </svg>
+          </div>
+          <p class="body-copy">{text}</p>
+        </div>
+      ))}
+
+      <div class="values glass-light-panel" data-philosophy-panel>
+        <h3>Valores</h3>
+        <ul role="list">
+          {values.map(({ title, mark }, index) => (
+            <li style={{ '--value-order': index }}>
+              <div class="value-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d={mark} />
+                </svg>
+              </div>
+              <span>{title}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initPhilosophyMotion } from '../../scripts/philosophy-motion';
+
+  const section = document.querySelector<HTMLElement>('[data-philosophy]');
+  if (section) initPhilosophyMotion(section);
+</script>
+
+<style>
+  .philosophy {
+    --philosophy-padding: clamp(1.25rem, 3.4vw, 3.25rem);
+    --philosophy-progress: 1;
+    --philosophy-timeline: 1s;
+    --value-stagger: 0.08;
+    --value-reveal-span: 0.68;
+    --philosophy-texture-color: var(--color-neutral-600);
+    --philosophy-accent: var(--color-neutral-900);
+    --philosophy-icon-stroke: 1.65;
+    --philosophy-feature-stroke: 2.2;
+    --philosophy-guide: var(--color-brand-light);
+    --philosophy-icon-size: 2.25rem;
+    --mission-rotation: -145deg;
+    --vision-layer-span: 0.32;
+    background-color: color-mix(in srgb, var(--color-neutral-100) 78%, var(--color-surface-alt));
+    background-image:
+      radial-gradient(ellipse at 84% 32%, color-mix(in srgb, var(--color-neutral-300) 31%, transparent), transparent 64%),
+      radial-gradient(ellipse at 12% 5%, color-mix(in srgb, var(--color-surface) 68%, transparent), transparent 60%);
+  }
+
+  .philosophy-heading {
+    margin-block-end: clamp(1.625rem, 4vw, 3.25rem);
+  }
+
+  .principle,
+  .values {
+    padding: var(--philosophy-padding);
+    position: relative;
+    isolation: isolate;
+    background-image: var(--glass-reflection);
+  }
+
+  [data-philosophy-panel]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--philosophy-texture);
+    background-size: var(--philosophy-texture-size, auto);
+    opacity: var(--philosophy-texture-opacity);
+    mask-image: var(--philosophy-texture-mask);
+  }
+
+  .principle {
+    display: grid;
+    align-content: end;
+    gap: clamp(0.875rem, 1.9vw, 1.5rem);
+  }
+
+  .mission {
+    --bento-span-sm: 3;
+    --bento-span: 7;
+    --glass-opacity: 65%;
+    --philosophy-texture: radial-gradient(circle, var(--philosophy-texture-color) 0.55px, transparent 1px);
+    --philosophy-texture-size: 9px 9px;
+    --philosophy-texture-opacity: 0.10;
+    --philosophy-texture-mask: radial-gradient(ellipse at 84% 28%, black, transparent 69%);
+  }
+
+  .vision {
+    --bento-span-sm: 3;
+    --bento-span: 5;
+    --glass-light-tint: var(--color-neutral-50);
+    --philosophy-texture: repeating-linear-gradient(135deg, var(--philosophy-texture-color) 0 1px, transparent 1px 12px);
+    --philosophy-texture-opacity: 0.045;
+    --philosophy-texture-mask: linear-gradient(250deg, black, transparent 78%);
+  }
+
+  .principle-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .principle h3,
+  .values h3 {
+    color: var(--color-neutral-950);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .principle h3 {
+    font-size: clamp(2rem, 3.9vw, 3.75rem);
+  }
+
+  .principle p {
+    max-inline-size: 42ch;
+    color: var(--color-neutral-700);
+    text-wrap: pretty;
+  }
+
+  .principle-drawing {
+    inline-size: min(100%, clamp(9rem, 18vw, 15.5rem));
+    justify-self: end;
+    stroke-width: var(--philosophy-icon-stroke);
+    color: var(--philosophy-accent);
+    overflow: visible;
+  }
+
+  .mission-compass,
+  .vision-top {
+    stroke-width: var(--philosophy-feature-stroke);
+  }
+
+  .drawing-guide {
+    stroke-width: 1;
+    color: var(--philosophy-guide);
+    opacity: 0.36;
+  }
+
+  .values {
+    --glass-light-tint: color-mix(in srgb, var(--color-neutral-100) 72%, var(--color-surface));
+    --glass-opacity: 82%;
+    --philosophy-texture: radial-gradient(circle, var(--philosophy-texture-color) 0.5px, transparent 1px);
+    --philosophy-texture-size: 12px 12px;
+    --philosophy-texture-opacity: 0.05;
+    --philosophy-texture-mask: linear-gradient(transparent, black);
+    display: grid;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 3.5rem);
+  }
+
+  .values h3 {
+    font-size: clamp(1.75rem, 2.8vw, 2.6rem);
+  }
+
+  .values ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    gap: clamp(0.875rem, 2vw, 1.75rem);
+  }
+
+  .values li {
+    display: grid;
+    justify-items: start;
+    gap: 0.875rem;
+    font-size: var(--type-support);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    color: var(--color-neutral-700);
+  }
+
+  .value-icon {
+    display: grid;
+    place-items: center;
+    padding: 0.35rem;
+    border: var(--border-width) solid color-mix(in srgb, var(--color-neutral-400) 65%, transparent);
+    border-radius: var(--radius-medium);
+    background: color-mix(in srgb, var(--color-surface) 54%, transparent);
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.8);
+  }
+
+  .value-icon svg {
+    inline-size: var(--philosophy-icon-size);
+    block-size: var(--philosophy-icon-size);
+    stroke-width: var(--philosophy-icon-stroke);
+    color: var(--philosophy-accent);
+  }
+
+  .values li:hover svg {
+    color: var(--color-neutral-900);
+  }
+
+  @media (min-width: 40rem) {
+    .values ul {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .values {
+      grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 5fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-philosophy-motion] :is(.mission-compass, .mission-trace, .mission-node,
+      .vision-base, .vision-middle, .vision-top, .vision-guides, .vision-node, .value-icon) {
+      animation-duration: var(--philosophy-timeline);
+      animation-delay: calc(-1 * var(--philosophy-timeline) * var(--philosophy-progress));
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-play-state: paused;
+    }
+
+    [data-philosophy-motion] .mission-compass {
+      transform-origin: 123px 63px;
+      animation-name: orient-mission;
+      animation-timing-function: var(--ease-travel);
+    }
+
+    [data-philosophy-motion] .mission-trace {
+      stroke-dasharray: 1;
+      animation-name: draw-mission;
+    }
+
+    [data-philosophy-motion] .mission-node {
+      transform-origin: 123px 63px;
+      animation-name: mark-mission;
+    }
+
+    [data-philosophy-motion] .vision-base { animation-name: build-base; }
+    [data-philosophy-motion] :is(.vision-middle, .vision-top) {
+      --layer-progress: clamp(0, (var(--philosophy-progress) - var(--layer-start)) / var(--vision-layer-span), 1);
+      transform-box: view-box;
+      animation-name: place-layer;
+      animation-timing-function: var(--ease-settle);
+      animation-delay: calc(-1 * var(--philosophy-timeline) * var(--layer-progress));
+    }
+
+    [data-philosophy-motion] .vision-middle {
+      --layer-start: 0.12;
+      --layer-entry: -22% -27%;
+    }
+
+    [data-philosophy-motion] .vision-top {
+      --layer-start: 0.47;
+      --layer-entry: -14% -52%;
+    }
+    [data-philosophy-motion] .vision-guides { animation-name: build-guides; }
+    [data-philosophy-motion] .vision-node { animation-name: build-node; }
+
+    [data-philosophy-motion] .value-icon {
+      --value-progress: clamp(0, (var(--philosophy-progress) - var(--value-order) * var(--value-stagger)) / var(--value-reveal-span), 1);
+      animation-name: show-value;
+      animation-delay: calc(-1 * var(--philosophy-timeline) * var(--value-progress));
+    }
+
+    @keyframes orient-mission {
+      from { rotate: var(--mission-rotation); }
+      to { rotate: 0deg; }
+    }
+
+    @keyframes draw-mission {
+      0%, 10% { stroke-dashoffset: 0.9; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes mark-mission {
+      0%, 60%, 100% { scale: 1; }
+      79% { scale: 1.22; }
+    }
+
+    @keyframes build-base {
+      from { opacity: 0.52; }
+      20%, 100% { opacity: 1; }
+    }
+
+    @keyframes place-layer {
+      from { opacity: 0; translate: var(--layer-entry); }
+      28% { opacity: 0.82; }
+      to { opacity: 1; translate: 0; }
+    }
+
+    @keyframes build-guides {
+      0%, 76% { opacity: 0.18; }
+      91%, 100% { opacity: 1; }
+    }
+
+    @keyframes build-node {
+      0%, 90% { opacity: 0.18; translate: 0 3px; }
+      to { opacity: 1; translate: 0; }
+    }
+
+    @keyframes show-value {
+      from { opacity: 0.82; translate: 0 0.2rem; }
+      to { opacity: 1; translate: 0; }
+    }
+  }
+</style>

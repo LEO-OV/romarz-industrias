@@ -1,0 +1,360 @@
+---
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const footprint = 'M36 77 120 112 204 77 120 42Z';
+const axes = 'M21 71 139 120M101 120 219 71M120 31v94M25 77h190';
+const stages = [
+  {
+    title: 'Definición de objetivos y requerimientos',
+    description: 'El diálogo entre cliente y arquitecto permite comprender las necesidades y acordar los objetivos del proyecto.',
+  },
+  {
+    title: 'Conceptualización y diseño preliminar',
+    description: 'Analizamos el contexto y las perspectivas del proyecto para definir la idea central, la ubicación general y los conceptos de diseño.',
+  },
+  {
+    title: 'Desarrollo del diseño',
+    description: 'Definimos características técnicas y constructivas, planos, detalles, materiales y técnicas de construcción.',
+  },
+];
+---
+
+<section aria-labelledby="titulo-metodologia" class="methodology section-space">
+  <div class="page-shell">
+    <div><SectionHeading id="titulo-metodologia" title="Nuestra metodología" reveal /></div>
+    <ol class="sequence" role="list" data-methodology style={{ '--stage-count': stages.length }}>
+      {stages.map(({ title, description }, index) => (
+        <li class="stage" data-methodology-stage style={{ '--stage-index': index }}>
+          <div class="stage-visual" aria-hidden="true">
+            <div class="stage-texture material-grid"></div>
+            <svg class="stage-drawing" viewBox="0 0 240 136" fill="none" aria-hidden="true" focusable="false">
+              <path class="guide" d={axes} />
+              {index === 0 ? (
+                <>
+                  <g class="reference reference-start">
+                    <path d="M36 77 92 77M120 42v18" />
+                    <path class="datum" d="M30 77h12m-6-6v12m78-41h12m-6-6v12" />
+                  </g>
+                  <g class="reference reference-end">
+                    <path d="M204 77h-56m-28 35V94" />
+                    <path class="datum" d="M198 77h12m-6-6v12m-90 29h12m-6-6v12" />
+                  </g>
+                  <g class="detail">
+                    <circle cx="120" cy="77" r="17" />
+                    <circle cx="120" cy="77" r="7" />
+                    <circle class="vertex" cx="120" cy="77" r="2.5" />
+                  </g>
+                </>
+              ) : index === 1 ? (
+                <>
+                  <path class="trace" pathLength="1" d={footprint} />
+                  <path class="trace trace-grid" pathLength="1" d="M64 89 148 54M92 101l84-35M64 65l84 35M92 54l84 35" />
+                  <g class="detail vertex">
+                    <circle cx="36" cy="77" r="2.5" /><circle cx="120" cy="42" r="2.5" />
+                    <circle cx="204" cy="77" r="2.5" /><circle cx="120" cy="112" r="2.5" />
+                  </g>
+                </>
+              ) : (
+                <>
+                  <path class="plane plane-base" d={footprint} />
+                  <path class="plane plane-wall" d="M36 77 120 112 204 77V49L120 84 36 49Z" />
+                  <path class="plane plane-upper" d="M36 49 120 84 204 49 120 14Z" />
+                  <path class="trace" pathLength="1" d="M36 49v28m84 7v28m84-63v28M64 61v28m28-16v28m56-29v28m28-40v28" />
+                  <path class="detail" d="M64 61 148 26M92 73l84-35M64 37l84 35M92 26l84 35M219 49v28m-4-28h8m-8 28h8" />
+                </>
+              )}
+            </svg>
+          </div>
+          <div class="stage-rail" aria-hidden="true"><span></span></div>
+          <div class="stage-content" data-reveal>
+            <span class="stage-number font-display" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+            <p class="body-copy">{description}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initMethodologyMotion } from '../../scripts/methodology-motion';
+
+  const sequence = document.querySelector<HTMLElement>('[data-methodology]');
+  if (sequence) initMethodologyMotion(sequence);
+</script>
+
+<style>
+  .methodology {
+    padding-block: calc(var(--section-space) + clamp(1rem, 2vw, 2rem));
+    background:
+      radial-gradient(ellipse at 68% 34%, var(--color-surface), transparent 58%),
+      linear-gradient(155deg, var(--color-surface) 18%, var(--color-neutral-100));
+  }
+
+  .sequence {
+    --methodology-progress: 1;
+    --ink: var(--color-brand);
+    --rail-muted: var(--color-neutral-300);
+    --rail-width: 3px;
+    --node-size: 0.75rem;
+    --stage-gap: clamp(1.5rem, 3.25vw, 3.5rem);
+    --drawing-height: clamp(9rem, 42vw, 15rem);
+    display: grid;
+    margin-block-start: clamp(2.75rem, 6vw, 5rem);
+  }
+
+  .stage {
+    --stage-progress: 1;
+    --node-emphasis: 0;
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .stage-content {
+    padding: 1rem 0 calc(var(--stage-gap) + 1.5rem) var(--stage-gap);
+  }
+
+  .stage:last-child .stage-content {
+    padding-block-end: 0;
+  }
+
+  .stage-rail {
+    position: absolute;
+    inset: var(--drawing-height) auto calc(-1 * var(--drawing-height)) 0;
+    inline-size: var(--rail-width);
+  }
+
+  .stage:last-child .stage-rail {
+    inset-block-end: 0;
+  }
+
+  .stage-rail::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--rail-muted);
+    transform: scaleX(0.5);
+  }
+
+  .stage-rail::before,
+  .stage-rail span {
+    content: '';
+    position: absolute;
+    background: var(--ink);
+  }
+
+  .stage-rail::before {
+    inset: 0;
+    z-index: 1;
+    transform: scaleY(var(--stage-progress));
+    transform-origin: top;
+  }
+
+  .stage-rail span {
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    z-index: 2;
+    inline-size: var(--node-size);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--rail-muted);
+    box-shadow: 0 0 0 3px var(--color-neutral-50);
+    scale: calc(1 + 0.2 * var(--node-emphasis));
+  }
+
+  .stage-rail span::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ink);
+    opacity: clamp(0, var(--stage-progress) * 8, 1);
+  }
+
+  .stage-rail span::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: var(--border-width) solid var(--color-brand-light);
+    border-radius: inherit;
+    opacity: calc(0.75 * var(--node-emphasis));
+  }
+
+  .stage-visual {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    block-size: var(--drawing-height);
+    margin-inline-start: var(--stage-gap);
+    color: var(--ink);
+  }
+
+  .stage-texture {
+    --grid-line: color-mix(in srgb, var(--ink) 8%, transparent);
+    --material-grid-size: 1.2rem;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    mask-image: radial-gradient(ellipse at center, black 12%, transparent 72%);
+  }
+
+  .stage-number {
+    display: block;
+    color: var(--ink);
+    font-size: clamp(1.125rem, 1.65vw, 1.5rem);
+    line-height: 1;
+  }
+
+  .stage-drawing {
+    inline-size: 100%;
+    block-size: 100%;
+    stroke: currentColor;
+    stroke-width: 1.45;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .guide {
+    opacity: 0.22;
+    stroke-dasharray: 2 4;
+  }
+
+  .vertex {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .plane {
+    fill: currentColor;
+    fill-opacity: 0.15;
+  }
+
+  .plane-wall {
+    fill-opacity: 0.16;
+    stroke: none;
+  }
+
+  .plane-upper {
+    fill-opacity: 0.22;
+  }
+
+  .stage h3 {
+    margin-block-start: 0.625rem;
+    max-inline-size: 22ch;
+    color: var(--color-neutral-950);
+    font-size: clamp(1.5rem, 2.3vw, 1.9rem);
+    line-height: 1.12;
+  }
+
+  .stage p {
+    margin-block-start: 0.625rem;
+    max-inline-size: 38ch;
+    color: var(--color-neutral-700);
+    font-size: var(--type-body);
+  }
+
+  @media (min-width: 48rem) {
+    .sequence {
+      --drawing-height: clamp(9rem, 19vw, 17rem);
+      --stage-gap: clamp(2rem, 5vw, 5rem);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stage-content {
+      padding: clamp(1.25rem, 2.75vw, 2.5rem) var(--stage-gap) 0 0;
+    }
+
+    .stage:last-child .stage-content {
+      padding-inline-end: 0;
+    }
+
+    .stage-visual {
+      margin-inline: 0 var(--stage-gap);
+    }
+
+    .stage:last-child .stage-visual {
+      margin-inline-end: 0;
+    }
+
+    .stage-rail {
+      position: relative;
+      inset: auto;
+      inline-size: 100%;
+      block-size: var(--rail-width);
+    }
+
+    .stage-rail::before {
+      transform: scaleX(var(--stage-progress));
+      transform-origin: left;
+    }
+
+    .stage-rail::after {
+      transform: scaleY(0.5);
+    }
+
+    .stage-rail span {
+      inset-block-start: 50%;
+      inset-inline-start: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage {
+      --stage-progress: clamp(0, var(--methodology-progress) * var(--stage-count) - var(--stage-index), 1);
+      --node-emphasis: clamp(0, min(var(--stage-progress) * 8, (1 - var(--stage-progress)) * 8), 1);
+      --detail-progress: clamp(0, (var(--stage-progress) - 0.62) / 0.38, 1);
+    }
+
+    .reference {
+      opacity: calc(0.42 + 0.58 * var(--stage-progress));
+      translate: calc(var(--reference-x) * (1 - var(--stage-progress))) calc(var(--reference-y) * (1 - var(--stage-progress)));
+    }
+
+    .reference-start {
+      --reference-x: -15px;
+      --reference-y: -13px;
+    }
+
+    .reference-end {
+      --reference-x: 13px;
+      --reference-y: 12px;
+    }
+
+    .trace {
+      --trace-progress: var(--stage-progress);
+      stroke-dasharray: 1;
+      stroke-dashoffset: calc(1 - var(--trace-progress));
+    }
+
+    .trace-grid {
+      --trace-progress: clamp(0, (var(--stage-progress) - 0.36) / 0.64, 1);
+    }
+
+    .plane-base {
+      --plane-progress: clamp(0, var(--stage-progress) / 0.32, 1);
+      opacity: calc(0.22 + 0.78 * var(--plane-progress));
+    }
+
+    .plane-upper {
+      --plane-progress: clamp(0, (var(--stage-progress) - 0.25) / 0.43, 1);
+      --plane-arrival: calc(var(--plane-progress) * (2 - var(--plane-progress)));
+      opacity: var(--plane-arrival);
+      translate: 0 calc(-18px * (1 - var(--plane-arrival)));
+    }
+
+    .plane-wall {
+      opacity: clamp(0, (var(--stage-progress) - 0.55) / 0.3, 1);
+    }
+
+    .stage:last-child .trace {
+      --trace-progress: clamp(0, (var(--stage-progress) - 0.52) / 0.38, 1);
+    }
+
+    .detail {
+      opacity: var(--detail-progress);
+    }
+  }
+</style>

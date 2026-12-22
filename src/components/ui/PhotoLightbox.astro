@@ -1,0 +1,181 @@
+---
+import FunctionalIcon from './FunctionalIcon.astro';
+---
+
+<dialog class="photo-lightbox" data-photo-lightbox aria-labelledby="photo-lightbox-title">
+  <header class="photo-bar">
+    <button type="button" class="photo-control glass-dark-subtle glass-interaction" aria-label="Cerrar visor" data-photo-action="close" autofocus>
+      <FunctionalIcon name="close" />
+    </button>
+  </header>
+  <div class="photo-viewport" data-photo-viewport>
+    <button type="button" data-photo-action="toggle" class="photo-plane" aria-label="Acercar fotografía">
+      <img data-photo-display alt="" decoding="async" draggable="false" />
+    </button>
+    <p data-photo-error role="status" hidden>No se pudo cargar la fotografía.</p>
+  </div>
+  <footer class="photo-caption">
+    <div class="photo-identification">
+      <h2 id="photo-lightbox-title" data-photo-title></h2>
+      <p class="metadata" data-photo-details hidden></p>
+      <a class="metadata photo-project-link" data-photo-project-link hidden>Ver ficha del proyecto</a>
+    </div>
+    <div class="photo-tools photo-actions">
+      <p class="metadata photo-count" data-photo-count aria-live="polite"></p>
+    <div class="photo-tools">
+      <button type="button" class="photo-control glass-dark-subtle glass-interaction" aria-label="Fotografía anterior" data-photo-action="previous">
+        <FunctionalIcon name="arrow-left" />
+      </button>
+      <button type="button" class="photo-control glass-dark-subtle glass-interaction" aria-label="Fotografía siguiente" data-photo-action="next">
+        <FunctionalIcon name="arrow-right" />
+      </button>
+    </div>
+    <div class="photo-tools">
+      <button type="button" class="photo-control glass-dark-subtle glass-interaction" aria-label="Alejar fotografía" data-photo-action="out">
+        <FunctionalIcon name="minus" />
+      </button>
+      <button type="button" class="photo-control glass-dark-subtle glass-interaction" aria-label="Acercar fotografía" data-photo-action="in">
+        <FunctionalIcon name="plus" />
+      </button>
+    </div>
+    </div>
+  </footer>
+</dialog>
+
+<script>
+  import { initPhotoLightbox } from '../../scripts/photo-lightbox';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-photo-lightbox]');
+  if (dialog) initPhotoLightbox(dialog);
+</script>
+
+<style>
+  :global(html:has(dialog[data-photo-lightbox][open])) {
+    overflow: hidden;
+  }
+
+  .photo-lightbox {
+    --focus-color: var(--color-focus-dark-surface);
+    position: fixed;
+    inset: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    margin: auto;
+    box-sizing: border-box;
+    --photo-gutter: clamp(1rem, 5vw, 5rem);
+    --photo-gutter-block: clamp(1rem, 7dvh, 5rem);
+    inline-size: min(72rem, calc(100% - 2 * var(--photo-gutter) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-inline-size: none;
+    block-size: min(52rem, calc(100dvh - 2 * var(--photo-gutter-block)
+      - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    max-block-size: none;
+    padding: 0;
+    border: 1px solid var(--line-on-dark);
+    border-radius: var(--panel-radius);
+    background: var(--color-surface-dark);
+    color: var(--color-on-dark);
+    overflow: hidden;
+  }
+
+  .photo-lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+
+  .photo-lightbox::backdrop {
+    background: rgb(8 8 8 / 0.72);
+    backdrop-filter: blur(5px);
+  }
+
+  .photo-bar,
+  .photo-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .photo-identification h2 {
+    font: var(--weight-medium) var(--type-control) / 1.35 var(--font-body);
+  }
+
+  .photo-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    padding: 0 var(--space-3) var(--space-3);
+  }
+  .photo-bar { justify-content: end; padding: var(--space-1) var(--space-1) 0; }
+  .photo-identification { min-inline-size: 0; overflow-wrap: anywhere; }
+  .photo-caption p, .photo-project-link { color: var(--color-muted-on-dark); }
+  .photo-project-link { text-decoration: underline; text-underline-offset: 0.2em; }
+  .photo-project-link:is(:hover, :focus-visible) { color: var(--color-on-dark); }
+  .photo-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .photo-count { min-inline-size: 2.5rem; }
+
+  .photo-control {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--control-min);
+    block-size: var(--control-min);
+    border-radius: var(--radius-small);
+  }
+
+  .photo-control[aria-disabled='true'] { opacity: 0.45; }
+
+  .photo-viewport {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    margin-inline: var(--space-2);
+    border-radius: var(--radius-small);
+    touch-action: none;
+    background: var(--color-neutral-950);
+    user-select: none;
+  }
+
+  .photo-plane {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    display: grid;
+    place-items: center;
+    cursor: zoom-in;
+  }
+
+  .photo-plane:focus-visible { outline-offset: -4px; }
+  .photo-viewport[data-zoomed] .photo-plane { cursor: grab; }
+  .photo-viewport[data-zoomed] .photo-plane:active { cursor: grabbing; }
+
+  .photo-plane img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    inline-size: auto;
+    block-size: auto;
+    transform: translate(var(--photo-x, 0px), var(--photo-y, 0px)) scale(var(--photo-scale, 1));
+    pointer-events: none;
+  }
+
+  [data-photo-error] {
+    position: absolute;
+    inset: auto var(--space-2) var(--space-2);
+    text-align: center;
+    color: var(--color-muted-on-dark);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(::view-transition-group(romarz-photo)) {
+      animation-duration: var(--duration-panel);
+      animation-timing-function: var(--ease-settle);
+    }
+    :global(html[data-photo-transition]::view-transition-old(root)),
+    :global(html[data-photo-transition]::view-transition-new(root)) {
+      animation-duration: var(--duration-control);
+    }
+  }
+</style>

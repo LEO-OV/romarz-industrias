@@ -1,0 +1,47 @@
+---
+import FunctionalIcon from './FunctionalIcon.astro';
+interface Props {
+  href: string;
+  variant?: 'brand' | 'glass';
+}
+
+const { href, variant = 'brand' } = Astro.props;
+---
+
+<a {href} class:list={[
+  'primary-action control-copy',
+  variant === 'glass' ? 'glass-dark-subtle glass-button' : 'brand-button',
+]}>
+  <slot />
+  <FunctionalIcon name="arrow-up-right" />
+</a>
+
+<style>
+  .primary-action {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    min-block-size: var(--control-min);
+    gap: var(--space-6);
+    padding: var(--space-3) 1.25rem;
+    border-radius: var(--radius-large);
+    color: var(--color-on-dark);
+    font-weight: var(--weight-semibold);
+  }
+
+  .brand-button { background-color: var(--color-brand); }
+  .brand-button:is(:hover, :focus-visible) { background-color: var(--color-interaction-hover); }
+  .brand-button:active { background-color: var(--color-interaction-active); }
+
+  .glass-button:is(:hover, :focus-visible) {
+    --glass-solid: var(--color-neutral-500);
+  }
+
+  .glass-button:active { --glass-solid: var(--color-interaction-active); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-button {
+      transition: background-color var(--duration-control) var(--ease-control);
+    }
+  }
+</style>

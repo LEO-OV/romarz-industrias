@@ -1,0 +1,69 @@
+---
+import { getImage } from 'astro:assets';
+import type { Project } from '../../types/projects';
+import ResponsivePhoto from '../ui/ResponsivePhoto.astro';
+import FunctionalIcon from '../ui/FunctionalIcon.astro';
+import PhotoLightbox from '../ui/PhotoLightbox.astro';
+import ProjectPlaceholder from './ProjectPlaceholder.astro';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const photos = [
+  ...(project.cover ? [{ image: project.cover, alt: project.title }] : []),
+  ...(project.gallery ?? []),
+];
+const slots = await Promise.all(Array.from({length: Math.max(3, photos.length)}, async (_, i) => {
+  const photo = photos[i];
+  if (!photo) return null;
+  const full = await getImage({src: photo.image, width: Math.min(2400, photo.image.width), format: 'webp'});
+  return { ...photo, href: full.src };
+}));
+---
+<section class="gallery" data-photo-gallery aria-label="Galería del proyecto">
+  {slots.map((photo, index) => (
+    <figure>
+      {photo ? (
+        <a href={photo.href} data-photo-open data-photo-title={photo.alt} aria-label={`Ampliar fotografía de ${photo.alt}`} aria-haspopup="dialog">
+          <ResponsivePhoto src={photo.image} alt={photo.alt} loading={index ? 'lazy' : 'eager'}
+            sizes={index ? '(min-width: 40rem) min(44vw, 650px), 90vw' : 'min(90vw, 1312px)'} />
+          <span class="glass-dark-strong"><FunctionalIcon name="expand" /></span>
+        </a>
+      ) : <ProjectPlaceholder seed={project.slug + index} />}
+    </figure>
+  ))}
+</section>
+{photos.length > 0 && <PhotoLightbox />}
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: var(--bento-gap);
+    margin-top: 2rem;
+  }
+  figure {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-medium);
+    aspect-ratio: 3 / 2;
+  }
+  figure:first-child { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+  a { display: block; height: 100%; cursor: zoom-in; }
+  a:focus-visible { outline-offset: -5px; --focus-color: var(--color-focus-dark-surface); }
+  figure :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  span {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: var(--control-min);
+    height: var(--control-min);
+    color: var(--color-on-dark);
+    border-radius: var(--radius-medium);
+  }
+  @media (max-width: 40rem) {
+    .gallery { grid-template-columns: minmax(0,1fr); }
+    figure:first-child { aspect-ratio: 4 / 3; }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import ImagePlaceholder from '../ui/ImagePlaceholder.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section id="nosotros" aria-labelledby="titulo-nosotros" class="about section-space">
+  <div class="page-shell about-layout">
+    <div class="about-copy" data-reveal-trace>
+      <SectionHeading id="titulo-nosotros" title="Sobre nosotros" reveal />
+      <div class="about-text body-copy text-muted" data-reveal>
+        <p data-reveal-item>Romarz Industrias nació de un grupo de arquitectos dedicado a desarrollar proyectos con ética profesional y con las herramientas necesarias para llevarlos a obra.</p>
+        <p data-reveal-item>Trabajamos en equipo y mantenemos una comunicación transparente con nuestros clientes. La preparación técnica, la innovación y la calidad del servicio orientan cada proyecto.</p>
+      </div>
+    </div>
+    <figure class="about-image" data-reveal="media">
+      <div data-reveal-visual><ImagePlaceholder label="Fotografía del equipo o del proceso de trabajo" aspect="5 / 4" /></div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .about {
+    background: var(--color-surface);
+  }
+
+  .about-layout {
+    display: grid;
+    gap: clamp(1.5rem, 5vw, 5rem);
+  }
+
+  .about-copy {
+    align-self: center;
+    max-inline-size: var(--reading-max);
+    position: relative;
+    padding-block-start: var(--space-6);
+  }
+
+  .about-copy::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--border-width);
+    background: var(--color-line);
+    transform: scaleX(var(--reveal-trace, 1));
+    transform-origin: left;
+  }
+
+  .about-text {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .about-image {
+    inline-size: 100%;
+    max-inline-size: 38rem;
+    justify-self: end;
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .about-layout {
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .about-text { font-size: 1.125rem; }
+  }
+</style>

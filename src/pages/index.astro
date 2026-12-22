@@ -1,16 +1,68 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import About from '../components/sections/About.astro';
+import Projects from '../components/sections/Projects.astro';
+import Philosophy from '../components/sections/Philosophy.astro';
+import Methodology from '../components/sections/Methodology.astro';
+import Services from '../components/sections/Services.astro';
+import Timeline from '../components/sections/Timeline.astro';
+import Clients from '../components/sections/Clients.astro';
+import PhotoLightbox from '../components/ui/PhotoLightbox.astro';
+import Contact from '../components/sections/Contact.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  heroNavigation
+  title="Romarz Industrias | Diseño y construcción"
+  description="Conoce los proyectos, servicios y trayectoria de Romarz Industrias en diseño arquitectónico y construcción en México."
+>
+  <Hero />
+  <About />
+  <Projects />
+  <Philosophy />
+  <Methodology />
+  <Services />
+  <Timeline />
+  <Clients />
+  <Contact />
+  <PhotoLightbox />
+</BaseLayout>
+
+<script>
+  import { trackGlassLight } from '../scripts/glass-light';
+
+  const main = document.querySelector<HTMLElement>('main');
+  if (main) {
+    const preference = matchMedia('(prefers-reduced-motion: no-preference)');
+    let observer: IntersectionObserver | undefined;
+    let cleanup: (() => void) | undefined;
+    let pending = false;
+    let active = true;
+    const prepare = () => {
+      if (!active || !preference.matches || pending || cleanup || observer) return;
+      observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting) || !preference.matches) return;
+        observer?.disconnect();
+        observer = undefined;
+        pending = true;
+        void import('../scripts/reveal').then(({ initReveals }) => {
+          if (active) cleanup = initReveals(main);
+        }).catch(() => {}).finally(() => { pending = false; });
+      }, { rootMargin: '320px 0px' });
+      main.querySelectorAll('[data-reveal]').forEach((element) => observer?.observe(element));
+    };
+    preference.addEventListener('change', prepare);
+    window.addEventListener('pagehide', (event) => {
+      if (event.persisted) return;
+      active = false;
+      observer?.disconnect();
+      observer = undefined;
+      cleanup?.();
+      cleanup = undefined;
+    });
+    window.addEventListener('pageshow', () => { active = true; prepare(); });
+    prepare();
+    trackGlassLight(main);
+  }
+</script>

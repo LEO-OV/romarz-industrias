@@ -1,0 +1,18 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  class?: string;
+  reveal?: boolean;
+}
+
+const { id, title, class: className, reveal = false } = Astro.props;
+---
+
+<h2 id={id} class:list={['section-title', className]} data-reveal={reveal ? 'heading' : undefined}>
+  {reveal ? <span class="heading-visual" data-reveal-visual>{title}</span> : title}
+</h2>
+
+<style>
+  .heading-visual { display: block; }
+</style>

@@ -1,0 +1,37 @@
+---
+import ImagePlaceholder from '../ui/ImagePlaceholder.astro';
+
+interface Props { seed: string }
+const { seed } = Astro.props;
+const variant = [...seed].reduce((total, char) => total + char.charCodeAt(0), 0) % 4;
+---
+<div class="study" data-variant={variant} aria-hidden="true">
+  <ImagePlaceholder treatment="cinematic" label="" />
+</div>
+<span class="pending metadata">Fotografía pendiente</span>
+
+<style>
+  .study { position: absolute; inset: 0; }
+  [data-variant="1"] {
+    transform: scaleX(-1);
+    --placeholder-angle: -18deg;
+    --placeholder-main-shape: polygon(0 24%, 64% 0, 71% 100%, 0 100%);
+    --placeholder-side-shape: polygon(64% 0, 100% 21%, 100% 100%, 71% 100%);
+  }
+  [data-variant="2"] {
+    --placeholder-angle: 28deg;
+    --placeholder-field: var(--color-neutral-600);
+    --placeholder-main-shape: polygon(0 0, 48% 34%, 36% 100%, 0 100%);
+    --placeholder-side-shape: polygon(48% 34%, 100% 5%, 100% 100%, 36% 100%);
+  }
+  [data-variant="3"] { transform: scaleX(-1); --placeholder-field: var(--color-neutral-300); }
+  .pending {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    padding: .35rem .65rem;
+    background: color-mix(in srgb, var(--color-canvas) 72%, transparent);
+    color: var(--color-on-dark);
+    border-radius: var(--radius-small);
+  }
+</style>
